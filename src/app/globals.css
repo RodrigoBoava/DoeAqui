@@ -1,26 +1,116 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Design tokens. As cores da marca espelham src/config/brand.ts.
+ * Verde = ação principal · Azul = institucional · Amarelo = detalhes · Off-white = fundos.
+ * Amarelo nunca é usado como cor de texto sobre fundo claro (contraste insuficiente).
+ */
+@theme {
+  --color-hope: #16845b;
+  --color-hope-700: #116b49;
+  --color-hope-50: #e8f4ee;
+  --color-warmth: #f2a94a;
+  --color-warmth-100: #fdf0dc;
+  --color-trust: #203b50;
+  --color-trust-700: #172b3a;
+  --color-trust-50: #e9eef2;
+  --color-offwhite: #f7f5ef;
+  --color-graphite: #252b2a;
+  --color-muted: #5b6462;
+  --color-line: #e2ded3;
+  --color-danger: #b42318;
+  --color-danger-50: #fef3f2;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(37 43 42 / 0.06), 0 1px 3px rgb(37 43 42 / 0.08);
+  --shadow-raised: 0 4px 16px rgb(37 43 42 / 0.08);
+
+  --animate-fade-in: fade-in 0.4s ease-out both;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    color: var(--color-graphite);
+    background: var(--color-offwhite);
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--color-trust);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-hope);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Texto longo de campanhas e políticas */
+@layer components {
+  .prose-content {
+    max-width: 68ch;
+  }
+  .prose-content p + p {
+    margin-top: 1em;
+  }
+  .prose-content h2 {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+  .prose-content h3 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .prose-content ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin-top: 0.75rem;
+  }
+  .prose-content li + li {
+    margin-top: 0.375rem;
+  }
 }

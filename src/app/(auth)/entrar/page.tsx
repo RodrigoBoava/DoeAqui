@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { SignInForm } from "../auth-forms";
+import { readNext } from "../next-param";
+
+export const metadata: Metadata = { title: "Entrar", robots: { index: false } };
+
+export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
+  return (
+    <>
+      <h1 className="text-2xl font-bold">Entrar</h1>
+      <p className="mt-1 text-sm text-muted">Acompanhe suas doações, recibos e campanhas.</p>
+      <div className="mt-6">
+        <Suspense fallback={null}>
+          <Form searchParams={searchParams} />
+        </Suspense>
+      </div>
+      <p className="mt-6 text-center text-sm text-muted">
+        Ainda não tem conta?{" "}
+        <Link href="/cadastrar" className="font-semibold text-hope hover:underline">
+          Criar conta
+        </Link>
+      </p>
+    </>
+  );
+}
+
+async function Form({ searchParams }: { searchParams: PageProps<"/entrar">["searchParams"] }) {
+  return <SignInForm next={await readNext(searchParams)} />;
+}
