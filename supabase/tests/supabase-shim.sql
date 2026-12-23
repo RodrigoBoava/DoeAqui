@@ -5,17 +5,19 @@
 -- auth.jwt() e storage.buckets/objects com RLS.
 -- =============================================================================
 
+-- Papéis valem para o servidor inteiro, e os arquivos de teste rodam em paralelo: num Postgres
+-- recém-criado (CI), dois deles podem tentar criar o mesmo papel ao mesmo tempo.
 do $$
+declare
+  v_role text;
 begin
-  if not exists (select 1 from pg_roles where rolname = 'anon') then
-    create role anon nologin noinherit;
-  end if;
-  if not exists (select 1 from pg_roles where rolname = 'authenticated') then
-    create role authenticated nologin noinherit;
-  end if;
-  if not exists (select 1 from pg_roles where rolname = 'service_role') then
-    create role service_role nologin noinherit bypassrls;
-  end if;
+  foreach v_role in array array['anon', 'authenticated', 'service_role bypassrls'] loop
+    begin
+      execute 'create role ' || split_part(v_role, ' ', 1) || ' nologin noinherit ' || split_part(v_role, ' ', 2);
+    exception when duplicate_object or unique_violation then
+      null; -- já existe
+    end;
+  end loop;
 end;
 $$;
 
