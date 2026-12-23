@@ -71,8 +71,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <div><dt className="text-muted">Contato</dt><dd>{(p.contact_email as string) || "—"} {(p.contact_phone as string) || ""}</dd></div>
           <div><dt className="text-muted">Banco</dt><dd>{bank.bank ? `${bank.bank} · ag. ${bank.agency} · cc ${bank.account}` : "—"}</dd></div>
           <div className="sm:col-span-2"><dt className="text-muted">Referências</dt><dd className="whitespace-pre-line">{(p.activity_references as string) || "—"}</dd></div>
-          {org.type === "protetor_independente" && (
-            <div><dt className="text-muted">Declaração de protetor</dt><dd>{p.independent_declaration_accepted_at ? formatDateTime(p.independent_declaration_accepted_at as string) : "Não aceita"}</dd></div>
+          {(org.type === "protetor_independente" || org.type === "pessoa_fisica") && (
+            <div><dt className="text-muted">{org.type === "pessoa_fisica" ? "Declaração de veracidade" : "Declaração de protetor"}</dt><dd>{p.independent_declaration_accepted_at ? formatDateTime(p.independent_declaration_accepted_at as string) : "Não aceita"}</dd></div>
           )}
         </dl>
         <p className="mt-3 text-sm"><span className="text-muted">Descrição pública: </span>{(org.description as string) || "—"}</p>

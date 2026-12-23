@@ -8,15 +8,17 @@ Itens que **dependem de você, de advogado, de contador ou do gateway**. O softw
 |---|---|---|
 | J1 | Constituir a associação (estatuto, diretoria, conselho fiscal, CNPJ) | Preencher `institution` em `src/config/brand.ts` e `institution.receipt_identity` em `platform_settings` |
 | J2 | Contrato entre associação e empresa de tecnologia (serviços, valores justificáveis) | Nenhum código; documento externo |
-| J3 | Validar se a associação pode receber e repassar a terceiros (canis, protetores pessoa física) | Repasses hoje são **registro manual**; automático desabilitado (`payouts.automatic_enabled = false`) |
+| J3 | Validar se a associação pode receber e repassar a terceiros (canis, protetores e **pessoas físicas**, inclusive arrecadações para tratamento de saúde) e o enquadramento tributário desses repasses | Arrecadações de pessoa física estão abertas (cadastro + revisão), mas repasses seguem **registro manual**; automático desabilitado (`payouts.automatic_enabled = false`) |
 | J4 | Revisar Termos de Uso, Política de Privacidade, Política de Doações e de Reembolsos | Páginas exibem aviso "Minuta em revisão jurídica" (`draft` em `InfoPage`) |
 | J5 | Doação sem cadastro: aprovar ou não | `donations.guest_enabled = false` |
 | J6 | Enquadramento tributário e possibilidade de recibo dedutível (não presumir isenção) | `receipts.is_tax_deductible = false`; recibo avisa que não é dedutível |
 | J7 | Declaração do protetor independente: texto final | Texto provisório em `/painel/organizacao/[id]` |
 | J8 | Nomear encarregado (DPO) e publicar canal | Preencher `brand.contact.privacyEmail` |
 | J9 | Prazos de retenção de dados por categoria | Ver `docs/LGPD.md` (proposta) |
-| J10 | Registro do nome/marca no INPI antes de divulgar | `brand.name` é provisório |
+| J10 | Busca de anterioridade e registro da marca **DoeAqui** no INPI (nominativa e mista); verificar e registrar o domínio | Nome definido em `brand.name`; logotipo em `public/brand` (ver `docs/IDENTIDADE-VISUAL.md`, seção "Exclusividade do símbolo") |
 | J11 | Política para excedentes e campanhas suspensas | Texto padrão em `campaigns.surplus_policy` e na Política de Doações |
+| J12 | Arrecadações de pessoa física: crianças (autorização do responsável legal, ECA) e dados de saúde (dado sensível na LGPD: base legal e consentimento para laudos) | Formulário de campanha já orienta; declaração de veracidade e autorização no cadastro; laudos ficam só nos documentos privados |
+| J13 | Revisar Termos de Uso e Política de Doações para incluir pessoas físicas como beneficiárias e as novas causas | Minutas atuais citam principalmente proteção animal |
 
 ## Financeiro e gateway
 

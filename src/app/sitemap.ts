@@ -3,7 +3,7 @@ import { publicEnv } from "@/lib/env";
 import { getPublicClient } from "@/lib/supabase/server";
 
 const STATIC = [
-  "", "/campanhas", "/sobre", "/como-funciona", "/como-ajudamos", "/transparencia", "/seja-beneficiario",
+  "", "/campanhas", "/sobre", "/como-funciona", "/como-ajudamos", "/transparencia", "/criar-arrecadacao", "/seja-beneficiario",
   "/perguntas-frequentes", "/politica-de-privacidade", "/termos-de-uso", "/politica-de-doacoes", "/politica-de-reembolso", "/contato",
 ];
 

@@ -224,7 +224,7 @@ async function CampaignContent({ params }: { params: Promise<{ slug: string }> }
       {/* Botão fixo de doação no celular */}
       {accepting && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 p-3 backdrop-blur lg:hidden">
-          <ButtonLink href={`/campanhas/${c.slug}/doar`} className="w-full" size="lg">
+          <ButtonLink href={`/campanhas/${c.slug}/doar`} variant="accent" className="w-full" size="lg">
             <HeartHandshake aria-hidden /> Doar agora
           </ButtonLink>
         </div>
@@ -299,7 +299,7 @@ function DonationBox({ campaign: c, pct, accepting }: { campaign: CampaignDetail
         )}
       </dl>
       {accepting ? (
-        <ButtonLink href={`/campanhas/${c.slug}/doar`} size="lg" className="mt-6 w-full">
+        <ButtonLink href={`/campanhas/${c.slug}/doar`} variant="accent" size="lg" className="mt-6 w-full">
           <HeartHandshake aria-hidden /> Doar agora
         </ButtonLink>
       ) : (

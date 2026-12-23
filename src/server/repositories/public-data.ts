@@ -2,6 +2,7 @@ import "server-only";
 import { getPublicClient } from "@/lib/supabase/server";
 import { publicEnv } from "@/lib/env";
 import { DEFAULT_DONATION_SETTINGS, type DonationSettings } from "@/validation/donation";
+import { categoryFilterIds } from "@/lib/categories";
 
 /**
  * Leituras públicas. Usa o cliente anônimo (RLS de visitante): só retorna o que
@@ -155,9 +156,10 @@ export async function listPublicCampaigns(filters: CampaignFilters = {}) {
   }
   if (filters.state) query = query.eq("state", filters.state);
   if (filters.category) {
-    const { data: cat } = await db.from("campaign_categories").select("id").eq("slug", filters.category).maybeSingle();
-    if (!cat) return { configured: true as const, items: [], total: 0 };
-    query = query.eq("category_id", cat.id);
+    // Filtrar por uma causa (ex.: Animais) inclui as subcategorias (Cachorros, Gatos…).
+    const ids = categoryFilterIds(await listCategories(), filters.category);
+    if (ids.length === 0) return { configured: true as const, items: [], total: 0 };
+    query = query.in("category_id", ids);
   }
 
   query =
@@ -390,10 +392,10 @@ export async function listRelatedCampaigns(categoryId: string, excludeId: string
 export const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
   alimentacao: "Alimentação",
   medicamentos: "Medicamentos",
-  consultas_veterinarias: "Consultas veterinárias",
+  consultas_veterinarias: "Consultas e exames (médicos ou veterinários)",
   cirurgias: "Cirurgias",
   transporte: "Transporte",
-  abrigo: "Abrigo",
+  abrigo: "Moradia e abrigo",
   equipamentos: "Equipamentos",
   materiais: "Materiais",
   castracao: "Castração",
@@ -404,5 +406,6 @@ export const ORG_TYPE_LABELS: Record<string, string> = {
   canil: "Canil",
   ong: "ONG",
   protetor_independente: "Protetor(a) independente",
+  pessoa_fisica: "Pessoa física",
   outro: "Organização",
 };

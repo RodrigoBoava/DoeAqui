@@ -9,7 +9,7 @@ export default function TermsPage() {
     <InfoPage title="Termos de uso" draft updatedAt="minuta de dezembro de 2026">
       <h2>1. O serviço</h2>
       <p>
-        O {brand.name} é uma plataforma que conecta doadores a organizações e protetores verificados, operada por uma
+        O {brand.name} é uma plataforma que conecta doadores a pessoas, organizações e protetores verificados, operada por uma
         associação sem fins lucrativos, com tecnologia fornecida por empresa contratada.
       </p>
       <h2>2. Contas</h2>
@@ -19,8 +19,8 @@ export default function TermsPage() {
       </p>
       <h2>3. Beneficiários</h2>
       <p>
-        Organizações e protetores declaram que as informações, imagens e documentos enviados são verdadeiros e
-        autorizados, e se comprometem a usar os recursos conforme o orçamento aprovado e a prestar contas com
+        Pessoas físicas, organizações e protetores declaram que as informações, imagens e documentos enviados são
+        verdadeiros e autorizados (inclusive pela pessoa beneficiada ou por seu responsável legal, quando for o caso), e se comprometem a usar os recursos conforme o orçamento aprovado e a prestar contas com
         comprovantes. A plataforma pode suspender cadastros e campanhas diante de indícios de irregularidade.
       </p>
       <h2>4. Doações</h2>

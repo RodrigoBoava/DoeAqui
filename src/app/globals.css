@@ -1,32 +1,44 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. As cores da marca espelham src/config/brand.ts.
- * Verde = ação principal · Azul = institucional · Amarelo = detalhes · Off-white = fundos.
- * Amarelo nunca é usado como cor de texto sobre fundo claro (contraste insuficiente).
+ * Design tokens — identidade DoeAqui. As cores espelham src/config/brand.ts.
+ *
+ * Os nomes técnicos foram mantidos (hope/trust/warmth) para preservar o código existente:
+ *   hope   = azul royal (cor principal: ações, links, progresso)
+ *   trust  = azul-marinho (títulos, rodapé, áreas institucionais)
+ *   warmth = laranja (detalhes, destaques e o botão "Doar")
+ *   offwhite = cinza-claro (fundos) · line = divisórias · graphite = texto
+ *
+ * Regras de contraste (WCAG AA): texto branco só sobre hope, hope-700, trust e warmth-600.
+ * O laranja puro (warmth) é decorativo; nunca é usado como cor de texto sobre fundo claro.
  */
 @theme {
-  --color-hope: #16845b;
-  --color-hope-700: #116b49;
-  --color-hope-50: #e8f4ee;
-  --color-warmth: #f2a94a;
-  --color-warmth-100: #fdf0dc;
-  --color-trust: #203b50;
-  --color-trust-700: #172b3a;
-  --color-trust-50: #e9eef2;
-  --color-offwhite: #f7f5ef;
-  --color-graphite: #252b2a;
-  --color-muted: #5b6462;
-  --color-line: #e2ded3;
+  --color-hope: #2563eb;
+  --color-hope-700: #1d4ed8;
+  --color-hope-400: #3b82f6;
+  --color-hope-300: #93c5fd;
+  --color-hope-200: #bfdbfe;
+  --color-hope-100: #dbeafe;
+  --color-hope-50: #eff6ff;
+  --color-warmth: #f97316;
+  --color-warmth-600: #c94d0b;
+  --color-warmth-700: #a93f08;
+  --color-warmth-800: #9a3412;
+  --color-warmth-100: #ffedd5;
+  --color-warmth-50: #fff7ed;
+  --color-trust: #0f2a5c;
+  --color-trust-700: #0a1f45;
+  --color-trust-50: #eef2f8;
+  --color-offwhite: #f5f7fa;
+  --color-graphite: #172033;
+  --color-muted: #5b6472;
+  --color-line: #e2e8f0;
   --color-danger: #b42318;
   --color-danger-50: #fef3f2;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    "Noto Sans", sans-serif;
-
-  --radius-card: 1rem;
-  --shadow-card: 0 1px 2px rgb(37 43 42 / 0.06), 0 1px 3px rgb(37 43 42 / 0.08);
-  --shadow-raised: 0 4px 16px rgb(37 43 42 / 0.08);
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(15 42 92 / 0.05), 0 1px 3px rgb(15 42 92 / 0.06);
+  --shadow-raised: 0 8px 24px -6px rgb(15 42 92 / 0.14);
 
   --animate-fade-in: fade-in 0.4s ease-out both;
   @keyframes fade-in {
@@ -39,6 +51,12 @@
       transform: none;
     }
   }
+}
+
+/* Tipografia: Plus Jakarta Sans (títulos) + Inter (texto), servidas localmente via next/font. */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -58,8 +76,9 @@
   h2,
   h3,
   h4 {
-    line-height: 1.2;
-    letter-spacing: -0.015em;
+    font-family: var(--font-display);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
     color: var(--color-trust);
     text-wrap: balance;
   }
@@ -72,6 +91,11 @@
     outline: 3px solid var(--color-hope);
     outline-offset: 2px;
     border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-hope-100);
+    color: var(--color-trust);
   }
 
   @media (prefers-reduced-motion: reduce) {

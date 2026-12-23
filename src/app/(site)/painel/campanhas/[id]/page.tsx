@@ -25,6 +25,7 @@ import {
 } from "../../actions";
 import { PANEL_NAV } from "../../nav";
 import { CampaignFields } from "../campaign-fields";
+import { groupCategories } from "@/lib/categories";
 
 export const metadata: Metadata = { title: "Campanha", robots: { index: false } };
 
@@ -95,7 +96,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <form action={updateCampaignAction} className="mt-4 space-y-4">
             <input type="hidden" name="campaign_id" value={id} />
             <CampaignFields
-              categories={categories.filter((x) => x.parentId)}
+              categories={groupCategories(categories)}
               d={{
                 title: c.title as string,
                 summary: c.summary as string,
@@ -136,7 +137,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             <input type="hidden" name="campaign_id" value={id} />
             <div className="grid gap-3 sm:grid-cols-2">
               <Field id="file" label="Imagem (JPG, PNG, WEBP até 4 MB)"><Input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp" required className="pt-2" /></Field>
-              <Field id="alt_text" label="Descrição da imagem" hint="Para leitores de tela. Ex.: Mel deitada após o resgate."><Input id="alt_text" name="alt_text" required minLength={3} maxLength={300} /></Field>
+              <Field id="alt_text" label="Descrição da imagem" hint="Para leitores de tela. Ex.: Seu João sorrindo no hospital · Mel deitada após o resgate."><Input id="alt_text" name="alt_text" required minLength={3} maxLength={300} /></Field>
             </div>
             <label className="flex items-start gap-3 text-sm">
               <input type="checkbox" name="usage_authorized" required className="mt-1 size-4 accent-[var(--color-hope)]" />

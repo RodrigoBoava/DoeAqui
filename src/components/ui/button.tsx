@@ -4,11 +4,13 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-hope text-white hover:bg-hope-700 active:bg-hope-700",
+        primary: "bg-hope text-white shadow-sm shadow-hope/20 hover:bg-hope-700 active:bg-hope-700",
+        /** Laranja: reservado às chamadas para doar (destaque máximo, contraste AA com texto branco). */
+        accent: "bg-warmth-600 text-white shadow-sm shadow-warmth/25 hover:bg-warmth-700 active:bg-warmth-700",
         institutional: "bg-trust text-white hover:bg-trust-700",
         outline: "border border-line bg-white text-trust hover:border-trust/40 hover:bg-trust-50",
         ghost: "text-trust hover:bg-trust-50",

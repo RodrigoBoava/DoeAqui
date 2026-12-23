@@ -46,7 +46,7 @@ test.describe("páginas públicas", () => {
 
 test("página inicial explica a proposta e não mostra números inventados", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Sua doação vira cuidado real");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Sua ajuda pode mudar uma história");
   await expect(page.getByText("Quem recebe")).toBeVisible();
   await expect(page.getByText("Como doar")).toBeVisible();
   await expect(page.getByText("Como acompanhar")).toBeVisible();

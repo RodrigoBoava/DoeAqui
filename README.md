@@ -1,19 +1,22 @@
-# Plataforma Nacional de Doações e Impacto Social
+# DoeAqui — Solidariedade que transforma
 
-Plataforma que conecta doadores a canis, ONGs e protetores independentes **verificados**, com doação simples (PIX) e **prestação de contas pública** baseada em um livro financeiro imutável.
+*Sua ajuda pode mudar uma história.*
 
-> Nome provisório da marca: **Elo Solidário**. Troque em `src/config/brand.ts`, sem alterar o restante do código.
+Plataforma em que **qualquer pessoa com CPF**, além de ONGs, canis e protetores, cria uma arrecadação (animais, saúde e doenças, crianças, emergências e outras causas). Tudo passa por **revisão antes de publicar**, a doação é simples (PIX) e a **prestação de contas é pública**, baseada em um livro financeiro imutável.
+
+> Marca oficial: **DoeAqui** (antes "Elo Solidário"). Nome, assinatura, slogan, cores e chamadas ficam em `src/config/brand.ts`; o guia visual está em [docs/IDENTIDADE-VISUAL.md](docs/IDENTIDADE-VISUAL.md). Antes do lançamento comercial: verificar domínio e registro no INPI.
 
 ## Estado atual (dezembro de 2026)
 
 | Área | Situação |
 |---|---|
-| Banco de dados (28+ tabelas, RLS, livro financeiro, fluxos) | ✅ Pronto e testado (60 testes contra Postgres real) |
+| Banco de dados (28+ tabelas, RLS, livro financeiro, fluxos) | ✅ Pronto e testado (64 testes contra Postgres real) |
 | Pagamentos (interface, Asaas, sandbox, webhooks, reconciliação) | ✅ Pronto em sandbox · Asaas aguardando homologação |
 | Site público (início, campanhas, campanha, institucionais) | ✅ Pronto |
 | Doação PIX (formulário, idempotência, confirmação pelo servidor) | ✅ Pronto (sandbox) |
 | Autenticação (login, cadastro, recuperação, MFA para equipe) | ✅ Pronto |
 | Painel do beneficiário | ✅ Pronto (cadastro, documentos, campanhas, despesas, repasses, atualizações) |
+| Arrecadações de pessoa física (CPF) e filtro por causa | ✅ Pronto (migration `0008`, página `/criar-arrecadacao`) · repasses a pessoa física dependem de J3/J12 |
 | Painel administrativo | ✅ Pronto (dashboard, verificação, campanhas, financeiro, denúncias, auditoria) |
 | Doação por cartão e recorrente | ⏸️ Estrutura pronta, **desabilitada** até aprovação do gateway |
 | Repasse automático | ⏸️ **Desabilitado**: apenas registro de transferência manual |
@@ -21,7 +24,7 @@ Plataforma que conecta doadores a canis, ONGs e protetores independentes **verif
 
 ## Stack
 
-Next.js 16 (App Router, Cache Components) · React 19 · TypeScript strict · Tailwind CSS 4 · componentes no padrão shadcn/ui · Supabase (Postgres, Auth, Storage) · Zod · React Hook Form · Vitest · Playwright · Vercel.
+Next.js 16 (App Router, Cache Components) · Node.js 22.12+ · React 19 · TypeScript strict · Tailwind CSS 4 · componentes no padrão shadcn/ui · Supabase (Postgres, Auth, Storage) · Zod · React Hook Form · Vitest · Playwright · Vercel.
 
 ## Começando
 
@@ -91,6 +94,7 @@ docs/                  arquitetura, banco, API, gateway, manuais, deploy
 
 ## Documentação
 
+- [Identidade visual DoeAqui](docs/IDENTIDADE-VISUAL.md)
 - [Arquitetura](docs/ARQUITETURA.md)
 - [Banco de dados](docs/BANCO-DE-DADOS.md) · [Financeiro e livro](docs/FINANCEIRO.md)
 - [API e webhooks](docs/API.md) · [Gateway de pagamento](docs/GATEWAY.md)

@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { LogoSymbol } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
 export function Container({ className, ...props }: ComponentProps<"div">) {
@@ -97,7 +98,8 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center rounded-[var(--radius-card)] border border-dashed border-line bg-white/60 px-6 py-12 text-center">
-      {icon && <div className="mb-3 text-hope [&_svg]:size-8">{icon}</div>}
+      {/* Sem ícone específico, mostra o selo da marca (vale para qualquer causa). */}
+      {icon ? <div className="mb-3 text-hope [&_svg]:size-8">{icon}</div> : <LogoSymbol className="mb-4 size-14" />}
       <h3 className="text-lg font-semibold">{title}</h3>
       {children && <div className="mt-2 max-w-md text-sm text-muted">{children}</div>}
       {action && <div className="mt-5">{action}</div>}

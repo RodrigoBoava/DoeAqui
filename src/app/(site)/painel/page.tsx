@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Building2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { DashboardShell, StatusBadge } from "@/components/layout/dashboard-shell";
 import { ButtonLink } from "@/components/ui/button";
 import { FlashMessage } from "@/components/ui/flash-message";
@@ -11,11 +11,11 @@ import { requireUser } from "@/server/auth";
 import { ORG_TYPE_LABELS } from "@/server/repositories/public-data";
 import { PANEL_NAV } from "./nav";
 
-export const metadata: Metadata = { title: "Painel da organização", robots: { index: false } };
+export const metadata: Metadata = { title: "Minhas arrecadações", robots: { index: false } };
 
 export default function PanelPage({ searchParams }: PageProps<"/painel">) {
   return (
-    <DashboardShell title="Organização" nav={PANEL_NAV}>
+    <DashboardShell title="Arrecadações" nav={PANEL_NAV}>
       <Suspense fallback={<Skeleton className="h-80" />}>
         <FlashMessage searchParams={searchParams} />
         <Overview />
@@ -38,18 +38,23 @@ async function Overview() {
   if (orgs.length === 0) {
     return (
       <EmptyState
-        icon={<Building2 />}
-        title="Você ainda não tem uma organização cadastrada"
-        action={<ButtonLink href="/painel/organizacao/nova">Cadastrar organização</ButtonLink>}
+        title="Você ainda não criou nenhuma arrecadação"
+        action={
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <ButtonLink href="/painel/organizacao/nova?tipo=pessoa_fisica">Criar arrecadação</ButtonLink>
+            <ButtonLink href="/painel/organizacao/nova" variant="outline">Sou ONG ou instituição</ButtonLink>
+          </div>
+        }
       >
-        Canis, ONGs e protetores independentes podem solicitar verificação. Depois de aprovados, criam campanhas.
+        Qualquer pessoa com CPF pode pedir ajuda para si, para alguém, para um animal ou uma causa. ONGs, canis e
+        protetores também podem se cadastrar. Tudo passa por uma revisão rápida antes de ir ao ar.
       </EmptyState>
     );
   }
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold">Suas organizações</h1>
+      <h1 className="text-2xl font-extrabold">Suas arrecadações</h1>
       {orgs.map((org) => (
         <Card key={org.id} className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -63,12 +68,12 @@ async function Overview() {
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-trust">Campanhas</h2>
               {org.verification_status === "approved" && (
-                <ButtonLink href={`/painel/campanhas/nova?org=${org.id}`} size="sm" variant="outline"><Plus aria-hidden /> Nova campanha</ButtonLink>
+                <ButtonLink href={`/painel/campanhas/nova?org=${org.id}`} size="sm" variant="outline"><Plus aria-hidden /> Nova arrecadação</ButtonLink>
               )}
             </div>
             {org.campaigns.length === 0 ? (
               <p className="mt-2 text-sm text-muted">
-                {org.verification_status === "approved" ? "Nenhuma campanha ainda." : "Campanhas ficam disponíveis após a aprovação do cadastro."}
+                {org.verification_status === "approved" ? "Nenhuma campanha ainda." : "Você poderá criar a arrecadação assim que o cadastro for aprovado. Envie os documentos no cadastro para agilizar."}
               </p>
             ) : (
               <ul className="mt-2 divide-y divide-line">

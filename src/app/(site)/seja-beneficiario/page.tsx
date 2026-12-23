@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { InfoPage } from "@/components/layout/info-page";
 import { ButtonLink } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "Seja um beneficiário", description: "Cadastre seu canil, ONG ou atuação como protetor independente." };
+export const metadata: Metadata = { title: "Seja um beneficiário", description: "Cadastre seu canil, ONG, atuação como protetor independente ou crie uma arrecadação como pessoa física." };
 
 export default function BeneficiaryPage() {
   return (
-    <InfoPage title="Seja um beneficiário" intro="Canis, ONGs e protetores independentes podem solicitar verificação gratuitamente.">
+    <InfoPage title="Seja um beneficiário" intro="Canis, ONGs, protetores independentes e pessoas físicas podem solicitar verificação gratuitamente.">
       <h2>Quem pode se cadastrar</h2>
       <ul>
         <li><strong>Canis e ONGs</strong> com CNPJ ativo.</li>
         <li><strong>Protetores independentes</strong>, mesmo sem CNPJ, com CPF do responsável e comprovação de atuação.</li>
+        <li>
+          <strong>Qualquer pessoa com CPF</strong>, para pedir ajuda para si, para outra pessoa, um animal ou uma causa.{" "}
+          <Link href="/criar-arrecadacao">Veja como criar uma arrecadação</Link>.
+        </li>
       </ul>
       <h2>O que você vai precisar</h2>
       <ul>
@@ -34,9 +39,12 @@ export default function BeneficiaryPage() {
         notas de clínicas veterinárias, referências de outros protetores ou de ONGs parceiras). As despesas precisam ser
         comprovadas com documentos fiscais sempre que possível.
       </p>
-      <div className="not-prose mt-8">
+      <div className="not-prose mt-8 flex flex-col gap-3 sm:flex-row">
         <ButtonLink href="/painel/organizacao/nova" size="lg">
-          Iniciar cadastro
+          Cadastrar organização
+        </ButtonLink>
+        <ButtonLink href="/criar-arrecadacao" size="lg" variant="outline">
+          Sou pessoa física
         </ButtonLink>
       </div>
     </InfoPage>

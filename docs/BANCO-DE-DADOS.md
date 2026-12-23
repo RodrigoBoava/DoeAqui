@@ -13,6 +13,7 @@ Migrations em `supabase/migrations` (aplicar em ordem). Todas as tabelas usam PK
 | `0005_expenses_payouts_transparency` | `expenses`, `expense_approvals`, `beneficiary_payouts`, `reports`, `complaints`, `bank_statement_entries`, view `reconciliation_issues`, funções públicas de transparência |
 | `0006_storage` | Buckets e políticas de Storage |
 | `0007_grants_and_seed` | Privilégios mínimos (por coluna), papéis, categorias, configurações |
+| `0008_pessoa_fisica_e_causas` | Tipo de beneficiário `pessoa_fisica` (CPF + declaração + documentos) e causas ativas: Animais (Cachorros, Gatos…), Saúde e doenças, Crianças, Emergências, Famílias, Educação, Idosos, Situação de rua, Meio ambiente, Sonhos e projetos, Outras |
 
 ## Tabelas
 

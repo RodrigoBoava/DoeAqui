@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { Menu, Search, X } from "lucide-react";
+import { Menu, Plus, Search, X } from "lucide-react";
 
 export function MobileMenu({ links }: { links: readonly { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
@@ -39,7 +39,7 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
         aria-controls={panelId}
         aria-label={open ? "Fechar menu" : "Abrir menu"}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex size-10 items-center justify-center rounded-full text-trust hover:bg-white"
+        className="inline-flex size-10 items-center justify-center rounded-full text-trust hover:bg-hope-50"
       >
         {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
       </button>
@@ -47,14 +47,14 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
         <nav
           id={panelId}
           aria-label="Menu móvel"
-          className="absolute inset-x-0 top-16 border-b border-line bg-offwhite px-4 pb-6 pt-2 shadow-[var(--shadow-raised)] animate-fade-in"
+          className="absolute inset-x-0 top-16 border-b border-line bg-white px-4 pb-6 pt-2 shadow-[var(--shadow-raised)] animate-fade-in"
         >
           <ul className="space-y-1">
             {links.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="block rounded-xl px-4 py-3 text-base font-medium text-trust hover:bg-white"
+                  className="block rounded-xl px-4 py-3 text-base font-medium text-trust hover:bg-hope-50"
                   aria-current={pathname === link.href ? "page" : undefined}
                 >
                   {link.label}
@@ -63,8 +63,15 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
             ))}
           </ul>
           <Link
-            href="/campanhas"
+            href="/criar-arrecadacao"
             className="mt-3 flex h-12 items-center justify-center gap-2 rounded-full bg-hope font-semibold text-white"
+          >
+            <Plus className="size-4" aria-hidden />
+            Criar arrecadação
+          </Link>
+          <Link
+            href="/campanhas"
+            className="mt-2 flex h-12 items-center justify-center gap-2 rounded-full border border-line bg-white font-semibold text-trust"
           >
             <Search className="size-4" aria-hidden />
             Encontrar campanhas

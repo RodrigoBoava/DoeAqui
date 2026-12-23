@@ -3,38 +3,25 @@ import { Suspense } from "react";
 import {
   ArrowRight,
   BadgeCheck,
-  Bone,
   Eye,
   FileCheck2,
   HandHeart,
-  HeartPulse,
-  House,
-  PawPrint,
-  Pill,
+  Plus,
   ReceiptText,
-  Scissors,
   Search,
   ShieldCheck,
-  Siren,
-  Stethoscope,
+  Users,
 } from "lucide-react";
 import { brand } from "@/config/brand";
+import { LogoSymbol } from "@/components/brand/logo";
 import { CampaignCard } from "@/components/campaigns/campaign-card";
+import { categoryIcon } from "@/components/campaigns/category-icon";
+import { groupCategories } from "@/lib/categories";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, Container, EmptyState, SectionHeading, Skeleton } from "@/components/ui/primitives";
 import { formatBRL } from "@/lib/money";
 import { getPlatformImpact, listCategories, listPublicCampaigns } from "@/server/repositories/public-data";
 
-const CATEGORY_ICONS: Record<string, typeof PawPrint> = {
-  siren: Siren,
-  stethoscope: Stethoscope,
-  "heart-pulse": HeartPulse,
-  pill: Pill,
-  bone: Bone,
-  house: House,
-  scissors: Scissors,
-  "hand-heart": HandHeart,
-};
 
 export default function HomePage() {
   return (
@@ -81,41 +68,45 @@ export default function HomePage() {
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-line/70">
+    <section className="relative overflow-hidden border-b border-line/70 bg-white">
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-32 -top-32 size-[28rem] rounded-full bg-warmth/15 blur-3xl"
+        className="pointer-events-none absolute -right-40 -top-40 size-[32rem] rounded-full bg-hope-100/60 blur-3xl"
       />
       <Container className="relative grid gap-10 py-16 sm:py-24 lg:grid-cols-[1.15fr_1fr] lg:items-center">
         <div className="animate-fade-in">
           <p className="inline-flex items-center gap-2 rounded-full border border-hope/20 bg-hope-50 px-3 py-1 text-sm font-semibold text-hope-700">
             <ShieldCheck className="size-4" aria-hidden /> Beneficiários verificados · contas abertas
           </p>
-          <h1 className="mt-5 text-4xl font-extrabold sm:text-5xl lg:text-[3.4rem]">
-            Sua doação vira cuidado real. <span className="text-hope">E você acompanha cada real.</span>
+          <h1 className="mt-5 text-4xl font-extrabold sm:text-5xl lg:text-[3.5rem]">
+            Sua ajuda pode mudar <span className="text-hope">uma história.</span>
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted">
-            Conectamos você a canis, ONGs e protetores independentes verificados. Doe por PIX em poucos
-            segundos e veja, com comprovantes, como o dinheiro foi usado.
+            Apoie pessoas, animais e causas verificadas. Doe por PIX em poucos segundos e acompanhe, com
+            comprovantes, como cada real foi usado. Precisa de ajuda? Crie sua arrecadação e conte sua história.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <ButtonLink href="/campanhas" size="lg">
-              <Search aria-hidden /> Encontrar uma campanha
+              <Search aria-hidden /> Encontre uma causa para apoiar
             </ButtonLink>
-            <ButtonLink href="/como-funciona" size="lg" variant="outline">
-              Como funciona
+            <ButtonLink href="/criar-arrecadacao" size="lg" variant="outline">
+              <Plus aria-hidden /> Criar arrecadação
             </ButtonLink>
           </div>
+          <p className="mt-6 flex items-center gap-2 text-sm font-medium text-muted">
+            <span aria-hidden className="size-2 rounded-full bg-warmth" />
+            {brand.messages.everyHelp}
+          </p>
         </div>
 
         <Card className="p-6 sm:p-8">
           <p className="text-sm font-semibold text-trust">Em poucos segundos, você entende:</p>
           <ul className="mt-5 space-y-4">
             {[
-              { icon: PawPrint, title: "Quem recebe", text: "Canis, ONGs e protetores com documentação analisada." },
+              { icon: Users, title: "Quem recebe", text: "Pessoas, ONGs, canis e protetores com documentos analisados." },
               { icon: HandHeart, title: "Como doar", text: "Escolha um valor, pague via PIX e receba seu recibo." },
               { icon: Eye, title: "Como acompanhar", text: "Despesas, comprovantes e atualizações públicas." },
-              { icon: BadgeCheck, title: "Como participar", text: "Organizações se cadastram e passam por verificação." },
+              { icon: BadgeCheck, title: "Como pedir ajuda", text: "Crie sua arrecadação com seu CPF; ela vai ao ar após revisão." },
             ].map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-3">
                 <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-hope-50 text-hope">
@@ -139,9 +130,12 @@ async function FeaturedCampaigns() {
   if (!configured || items.length === 0) {
     return (
       <div className="mt-8">
-        <EmptyState icon={<PawPrint />} title="As primeiras campanhas estão em análise">
-          Publicamos uma campanha somente depois de verificar a organização e a necessidade. Volte em breve
-          ou cadastre sua organização.
+        <EmptyState
+          title="As primeiras campanhas estão em análise"
+          action={<ButtonLink href="/criar-arrecadacao" variant="outline">Criar arrecadação</ButtonLink>}
+        >
+          Publicamos uma campanha somente depois de verificar quem pede e a necessidade. Volte em breve ou
+          crie a sua.
         </EmptyState>
       </div>
     );
@@ -166,33 +160,47 @@ function CampaignGridSkeleton() {
 }
 
 async function Categories() {
-  const categories = (await listCategories()).filter((c) => c.parentId);
-  if (categories.length === 0) return null;
+  const groups = groupCategories(await listCategories());
+  if (groups.length === 0) return null;
   return (
     <section aria-labelledby="categorias" className="bg-white py-16 sm:py-20">
       <Container>
-        <SectionHeading
-          id="categorias"
-          eyebrow="Causas"
-          title="Escolha como quer ajudar"
-          description="Começamos pela proteção animal. Outras causas serão abertas com o mesmo rigor de verificação."
-        />
-    <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {categories.map((c) => {
-        const Icon = CATEGORY_ICONS[c.icon ?? ""] ?? PawPrint;
-        return (
-          <li key={c.id}>
-            <Link
-              href={`/campanhas?categoria=${c.slug}`}
-              className="flex h-full items-center gap-3 rounded-2xl border border-line bg-offwhite/60 p-4 font-semibold text-trust transition-colors hover:border-hope/40 hover:bg-hope-50"
-            >
-              <Icon className="size-5 shrink-0 text-hope" aria-hidden />
-              <span className="text-sm leading-tight">{c.name}</span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading
+            id="categorias"
+            eyebrow="Causas"
+            title={brand.messages.findCause}
+            description="Animais, saúde, crianças, emergências e muito mais. Toda campanha passa pelo mesmo rigor de verificação."
+          />
+          <Link href="/campanhas" className="inline-flex items-center gap-1 font-semibold text-hope hover:underline">
+            Ver todas as campanhas <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {groups.map(({ cause, children }) => {
+            const Icon = categoryIcon(cause.icon);
+            return (
+              <li key={cause.id}>
+                <Link
+                  href={`/campanhas?categoria=${cause.slug}`}
+                  className="group flex h-full items-start gap-3 rounded-2xl border border-line bg-offwhite/60 p-4 transition-colors hover:border-hope/40 hover:bg-hope-50"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-hope shadow-[var(--shadow-card)] transition-colors group-hover:bg-hope group-hover:text-white">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-display text-sm font-bold leading-tight text-trust">{cause.name}</span>
+                    {children.length > 0 && (
+                      <span className="mt-1 block text-xs leading-snug text-muted">
+                        {children.slice(0, 3).map((c) => c.name).join(" · ")}
+                      </span>
+                    )}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </Container>
     </section>
   );
@@ -240,11 +248,16 @@ function HowItWorks() {
   return (
     <section aria-labelledby="como-funciona" className="py-16 sm:py-20">
       <Container>
-        <SectionHeading id="como-funciona" eyebrow="Como funciona" title="Quatro passos, nenhuma surpresa" />
+        <SectionHeading
+          id="como-funciona"
+          eyebrow="Como funciona"
+          title="Quatro passos, nenhuma surpresa"
+          description={brand.messages.smallContribution}
+        />
         <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
             <li key={s.title} className="relative rounded-2xl border border-line bg-white p-6">
-              <span className="flex size-9 items-center justify-center rounded-full bg-warmth-100 text-sm font-bold text-trust">
+              <span className="flex size-9 items-center justify-center rounded-full bg-warmth-100 font-display text-sm font-bold text-warmth-800">
                 {i + 1}
               </span>
               <h3 className="mt-4 font-bold">{s.title}</h3>
@@ -315,19 +328,21 @@ function OrganizationsCta() {
   return (
     <section aria-labelledby="organizacoes" className="pt-8">
       <Container>
-        <div className="grid gap-6 rounded-3xl bg-hope px-6 py-10 text-white sm:px-10 lg:grid-cols-[1.5fr_1fr] lg:items-center">
+        <div className="relative grid gap-6 overflow-hidden rounded-3xl bg-hope px-6 py-10 text-white sm:px-10 lg:grid-cols-[1.5fr_1fr] lg:items-center">
+          <LogoSymbol bare className="pointer-events-none absolute -bottom-14 -right-10 size-64 text-white opacity-10" />
           <div>
             <h2 id="organizacoes" className="text-2xl font-bold text-white sm:text-3xl">
-              Você cuida de animais? Cadastre sua organização.
+              {brand.messages.tellStory}
             </h2>
             <p className="mt-3 max-w-xl text-white/85">
-              Canis, ONGs e protetores independentes podem solicitar verificação gratuitamente. Depois de
-              aprovados, criam campanhas e prestam contas pelo {brand.name}.
+              Qualquer pessoa com CPF pode pedir ajuda para si, para alguém, para um animal ou uma causa. ONGs,
+              canis e protetores também. Cadastro gratuito; tudo passa por uma revisão antes de ir ao ar no{" "}
+              {brand.name}.
             </p>
           </div>
           <div className="flex lg:justify-end">
-            <ButtonLink href="/seja-beneficiario" size="lg" className="bg-white text-hope-700 hover:bg-offwhite">
-              Quero me cadastrar <ArrowRight aria-hidden />
+            <ButtonLink href="/criar-arrecadacao" size="lg" className="relative bg-white text-hope-700 shadow-none hover:bg-hope-50">
+              Criar arrecadação <ArrowRight aria-hidden />
             </ButtonLink>
           </div>
         </div>

@@ -9,6 +9,7 @@ import { listCategories } from "@/server/repositories/public-data";
 import { createCampaignAction } from "../../actions";
 import { PANEL_NAV } from "../../nav";
 import { CampaignFields } from "../campaign-fields";
+import { groupCategories } from "@/lib/categories";
 
 export const metadata: Metadata = { title: "Nova campanha", robots: { index: false } };
 
@@ -29,7 +30,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/painel/campanh
   await requireUser("/painel/campanhas/nova");
   const org = (await searchParams).org;
   if (typeof org !== "string") return <Notice tone="warning">Escolha a organização no painel.</Notice>;
-  const categories = (await listCategories()).filter((c) => c.parentId);
+  const categories = groupCategories(await listCategories());
   return (
     <Card className="mt-6 p-5 sm:p-6">
       <form action={createCampaignAction} className="space-y-4">

@@ -1,11 +1,17 @@
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { BR_STATES } from "@/lib/utils";
 
-export function OrgPublicFields({ defaults }: { defaults?: Record<string, string> }) {
+/** `person`: textos para pessoa física (quem cria uma arrecadação com CPF). */
+export function OrgPublicFields({ defaults, person = false }: { defaults?: Record<string, string>; person?: boolean }) {
   const d = defaults ?? {};
   return (
     <>
-      <Field id="public_name" label="Nome público" hint="Como a organização aparecerá nas campanhas." required>
+      <Field
+        id="public_name"
+        label={person ? "Seu nome público" : "Nome público"}
+        hint={person ? "Como você aparecerá como responsável pela arrecadação. Ex.: Maria Souza." : "Como a organização aparecerá nas campanhas."}
+        required
+      >
         <Input id="public_name" name="public_name" required maxLength={160} defaultValue={d.public_name} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
@@ -19,7 +25,11 @@ export function OrgPublicFields({ defaults }: { defaults?: Record<string, string
           </Select>
         </Field>
       </div>
-      <Field id="description" label="Descrição da atividade" hint="Quem vocês atendem, há quanto tempo, como trabalham.">
+      <Field
+        id="description"
+        label={person ? "Sobre você (opcional)" : "Descrição da atividade"}
+        hint={person ? "Uma apresentação curta. A história da arrecadação você conta na próxima etapa." : "Quem vocês atendem, há quanto tempo, como trabalham."}
+      >
         <Textarea id="description" name="description" maxLength={5000} rows={5} defaultValue={d.description} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">

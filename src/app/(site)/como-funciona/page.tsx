@@ -2,21 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage } from "@/components/layout/info-page";
 
-export const metadata: Metadata = { title: "Como funciona", description: "Do cadastro da organização à prestação de contas: veja cada etapa." };
+export const metadata: Metadata = { title: "Como funciona", description: "Do cadastro de quem pede ajuda à prestação de contas: veja cada etapa." };
 
 export default function HowItWorksPage() {
   return (
     <InfoPage title="Como funciona" intro="Cada etapa foi pensada para que você saiba exatamente para onde vai o seu dinheiro.">
-      <h2>1. A organização se cadastra e é verificada</h2>
+      <h2>1. Quem pede ajuda se cadastra e é verificado</h2>
       <p>
-        Canis, ONGs e protetores independentes enviam documentos, referências e dados bancários. Uma pessoa da nossa
+        Pessoas físicas (com CPF), ONGs, canis, protetores independentes e outras instituições enviam documentos,
+        comprovantes da necessidade e dados bancários. Uma pessoa da nossa
         equipe analisa tudo. Ninguém é aprovado automaticamente só por enviar arquivos. A verificação é revalidada
         periodicamente e pode ser suspensa a qualquer momento.
       </p>
       <h2>2. A campanha passa por análise antes de ir ao ar</h2>
       <p>
-        A organização descreve a necessidade, a meta, o prazo e o orçamento previsto (por exemplo: cirurgia, medicamentos,
-        transporte). A equipe confere e só então publica, ou pede ajustes.
+        Quem pede descreve a necessidade, a meta, o prazo e o orçamento previsto (por exemplo: tratamento médico,
+        cirurgia veterinária, remédios, reconstrução da casa). A equipe confere e só então publica, ou pede ajustes.
       </p>
       <h2>3. Você doa com segurança</h2>
       <p>

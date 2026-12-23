@@ -1,5 +1,6 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { LogoSymbol } from "@/components/brand/logo";
+import { DashboardNav, NavList } from "./dashboard-nav";
 import { Container } from "@/components/ui/primitives";
 
 export function DashboardShell({
@@ -12,28 +13,24 @@ export function DashboardShell({
   children: ReactNode;
 }) {
   return (
-    <Container className="py-8 sm:py-12">
-      <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
-        <aside>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">{title}</p>
-          <nav aria-label={title} className="mt-3">
-            <ul className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
-              {nav.map((n) => (
-                <li key={n.href}>
-                  <Link
-                    href={n.href}
-                    className="block whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium text-trust hover:bg-white"
-                  >
-                    {n.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </aside>
-        <div className="min-w-0">{children}</div>
-      </div>
-    </Container>
+    <div className="bg-offwhite">
+      <Container className="py-8 sm:py-12">
+        <div className="grid gap-8 lg:grid-cols-[232px_1fr]">
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <div className="rounded-[var(--radius-card)] border border-line bg-white p-3 shadow-[var(--shadow-card)]">
+              <p className="flex items-center gap-2 px-2 pt-1 text-xs font-semibold uppercase tracking-wide text-muted">
+                <LogoSymbol className="size-5" />
+                {title}
+              </p>
+              <Suspense fallback={<NavList title={title} nav={nav} />}>
+                <DashboardNav title={title} nav={nav} />
+              </Suspense>
+            </div>
+          </aside>
+          <div className="min-w-0">{children}</div>
+        </div>
+      </Container>
+    </div>
   );
 }
 

@@ -29,7 +29,7 @@ const uuid = z.string().uuid();
 // ---------------------------------------------------------------------------
 const orgSchema = z.object({
   public_name: z.string().trim().min(2, "Informe o nome").max(160),
-  type: z.enum(["canil", "ong", "protetor_independente", "outro"]),
+  type: z.enum(["pessoa_fisica", "canil", "ong", "protetor_independente", "outro"]),
   city: z.string().trim().min(2, "Informe a cidade").max(120),
   state: z.enum(BR_STATES, { error: "Selecione o estado" }),
   description: z.string().trim().max(5000).optional(),

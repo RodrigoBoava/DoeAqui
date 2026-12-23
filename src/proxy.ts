@@ -32,7 +32,8 @@ export async function proxy(request: NextRequest) {
   if (!data?.claims && PROTECTED.some((p) => path === p || path.startsWith(`${p}/`))) {
     const login = request.nextUrl.clone();
     login.pathname = "/entrar";
-    login.search = `?next=${encodeURIComponent(path)}`;
+    // Preserva a query (ex.: ?tipo=pessoa_fisica) para voltar ao mesmo ponto após o login.
+    login.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(login);
   }
   return response;

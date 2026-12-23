@@ -1,5 +1,5 @@
 {
-  "name": "plataforma-doacoes",
+  "name": "doeaqui",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -47,6 +47,6 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=20.9"
+    "node": ">=22.12"
   }
 }

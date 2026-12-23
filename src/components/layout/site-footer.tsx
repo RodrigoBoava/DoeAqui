@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { brand, institution, techCompany } from "@/config/brand";
+import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/primitives";
 
 const COLUMNS = [
@@ -17,6 +18,7 @@ const COLUMNS = [
     title: "Participe",
     links: [
       { href: "/campanhas", label: "Encontrar campanhas" },
+      { href: "/criar-arrecadacao", label: "Criar arrecadação" },
       { href: "/seja-beneficiario", label: "Seja um beneficiário" },
       { href: "/contato", label: "Contato" },
       { href: "/denunciar", label: "Denunciar campanha" },
@@ -39,8 +41,9 @@ export function SiteFooter() {
     <footer className="mt-24 bg-trust text-white/85">
       <Container className="grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div>
-          <p className="text-lg font-bold text-white">{brand.name}</p>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/75">{brand.slogan}</p>
+          <Logo tone="dark" tagline />
+          <p className="mt-5 max-w-xs font-display text-base font-semibold leading-snug text-white">{brand.slogan}</p>
+          <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/70">{brand.messages.together}</p>
         </div>
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title}>

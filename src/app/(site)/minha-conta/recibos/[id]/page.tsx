@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { brand } from "@/config/brand";
+import { Logo } from "@/components/brand/logo";
 import { statusLabel } from "@/components/layout/dashboard-shell";
 import { Card, Container, Notice, Skeleton } from "@/components/ui/primitives";
 import { formatBRL } from "@/lib/money";
@@ -41,8 +42,9 @@ async function Receipt({ params }: { params: Promise<{ id: string }> }) {
     <Card className="p-8 print:border-0 print:shadow-none">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-hope">{brand.name}</p>
-          <h1 className="mt-1 text-2xl font-extrabold">Recibo de doação</h1>
+          <Logo size="sm" tagline />
+          <span className="sr-only">{brand.name}</span>
+          <h1 className="mt-4 text-2xl font-extrabold">Recibo de doação</h1>
         </div>
         <PrintButton />
       </div>

@@ -257,7 +257,7 @@ export function DonationForm({
 
         {serverError && <Notice tone="danger">{serverError}</Notice>}
 
-        <Button type="submit" size="lg" className="w-full" disabled={pending}>
+        <Button type="submit" variant="accent" size="lg" className="w-full" disabled={pending}>
           {pending ? <Loader2 className="animate-spin" aria-hidden /> : <QrCode aria-hidden />}
           {pending
             ? "Gerando pagamento…"

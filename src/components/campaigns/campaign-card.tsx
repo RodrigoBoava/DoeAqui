@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, HeartHandshake, MapPin } from "lucide-react";
+import { ArrowRight, BadgeCheck, HeartHandshake, MapPin } from "lucide-react";
 import { Badge, Card, Progress } from "@/components/ui/primitives";
 import { formatBRL, progressPercent } from "@/lib/money";
 import type { CampaignCard as CampaignCardData } from "@/server/repositories/public-data";
@@ -10,7 +10,7 @@ export function CampaignCard({ campaign, priority = false }: { campaign: Campaig
   const titleId = `campanha-${campaign.id}`;
 
   return (
-    <Card className="group relative flex h-full flex-col overflow-hidden transition-shadow hover:shadow-[var(--shadow-raised)]">
+    <Card className="group relative flex h-full flex-col overflow-hidden transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-raised)]">
       <div className="relative aspect-[4/3] overflow-hidden bg-hope-50">
         {campaign.coverUrl ? (
           <Image
@@ -39,7 +39,7 @@ export function CampaignCard({ campaign, priority = false }: { campaign: Campaig
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 id={titleId} className="text-lg font-bold leading-snug">
+        <h3 id={titleId} className="text-lg font-bold leading-snug text-trust">
           <Link href={`/campanhas/${campaign.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none">
             {campaign.title}
           </Link>
@@ -67,8 +67,8 @@ export function CampaignCard({ campaign, priority = false }: { campaign: Campaig
             </p>
             <p className="font-semibold text-hope-700">{pct}%</p>
           </div>
-          <p className="mt-4 inline-flex text-sm font-semibold text-hope group-hover:underline" aria-hidden>
-            Conhecer e doar →
+          <p className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-warmth-600 group-hover:underline" aria-hidden>
+            Conhecer e doar <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </p>
         </div>
       </div>

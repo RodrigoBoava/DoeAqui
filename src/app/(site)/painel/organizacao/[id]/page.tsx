@@ -21,6 +21,15 @@ import { OrgPublicFields } from "../org-fields";
 
 export const metadata: Metadata = { title: "Organização", robots: { index: false } };
 
+/** Documentos pedidos para quem se identifica por CPF (pessoa física e protetor independente). */
+const CPF_DOC_TYPES: Record<string, string> = {
+  responsible_id: "Documento de identidade (RG ou CNH)",
+  activity_evidence: "Comprovante da necessidade (laudo, orçamento, fotos, notas)",
+  proof_of_address: "Comprovante de endereço",
+  bank_proof: "Comprovante bancário",
+  other: "Outro",
+};
+
 const DOC_TYPES: Record<string, string> = {
   cnpj_card: "Cartão CNPJ",
   bylaws: "Estatuto",
@@ -59,7 +68,10 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
 
   const status = org.verification_status as string;
   const editable = ["draft", "rejected", "needs_revalidation", "expired"].includes(status);
-  const isProtector = org.type === "protetor_independente";
+  const isPerson = org.type === "pessoa_fisica";
+  // Pessoa física e protetor independente se identificam por CPF (sem CNPJ).
+  const isProtector = org.type === "protetor_independente" || isPerson;
+  const docTypes = isProtector ? CPF_DOC_TYPES : DOC_TYPES;
   const p = (priv ?? {}) as Record<string, unknown>;
   const addr = (p.private_address ?? {}) as Record<string, string>;
   const bank = (p.bank_account ?? {}) as Record<string, string>;
@@ -76,13 +88,18 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       {lastMessage && ["rejected", "needs_revalidation", "suspended"].includes(status) && (
         <Notice tone="warning" title="Mensagem da equipe de análise">{lastMessage.message_to_beneficiary}</Notice>
       )}
-      {status === "approved" && <Notice tone="success">Organização verificada. Você já pode criar campanhas.</Notice>}
+      {status === "approved" && (
+        <Notice tone="success">
+          {isPerson ? "Cadastro verificado. Você já pode criar sua arrecadação." : "Organização verificada. Você já pode criar campanhas."}
+        </Notice>
+      )}
 
       <Card className="p-5 sm:p-6">
         <h2 className="text-lg font-bold">1. Dados públicos</h2>
         <form action={updateOrganizationAction} className="mt-4 space-y-4">
           <input type="hidden" name="organization_id" value={id} />
           <OrgPublicFields
+            person={isPerson}
             defaults={{
               public_name: org.public_name as string,
               city: org.city as string,
@@ -108,8 +125,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                 <Field id="cnpj" label="CNPJ" required><Input id="cnpj" name="cnpj" inputMode="numeric" defaultValue={(p.cnpj as string) ?? ""} /></Field>
               </>
             )}
-            <Field id="responsible_name" label="Nome do responsável"><Input id="responsible_name" name="responsible_name" defaultValue={(p.responsible_name as string) ?? ""} /></Field>
-            <Field id="responsible_cpf" label="CPF do responsável" required={isProtector} hint={p.responsible_cpf ? `Atual: ${maskCpf(p.responsible_cpf as string)} (digite novamente para manter)` : undefined}>
+            <Field id="responsible_name" label={isPerson ? "Seu nome completo" : "Nome do responsável"}><Input id="responsible_name" name="responsible_name" defaultValue={(p.responsible_name as string) ?? ""} /></Field>
+            <Field id="responsible_cpf" label={isPerson ? "Seu CPF" : "CPF do responsável"} required={isProtector} hint={p.responsible_cpf ? `Atual: ${maskCpf(p.responsible_cpf as string)} (digite novamente para manter)` : undefined}>
               <Input id="responsible_cpf" name="responsible_cpf" inputMode="numeric" autoComplete="off" />
             </Field>
             <Field id="contact_email" label="E-mail de contato"><Input id="contact_email" name="contact_email" type="email" defaultValue={(p.contact_email as string) ?? ""} /></Field>
@@ -121,13 +138,19 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             <Field id="bank_account" label="Conta"><Input id="bank_account" name="bank_account" defaultValue={bank.account ?? ""} /></Field>
             <Field id="pix_key" label="Chave PIX"><Input id="pix_key" name="pix_key" defaultValue={bank.pix_key ?? ""} /></Field>
           </div>
-          <Field id="activity_references" label="Redes sociais, referências e parceiros" hint="Ex.: clínicas parceiras, ONGs que conhecem seu trabalho.">
+          <Field
+            id="activity_references"
+            label={isPerson ? "Quem pode confirmar a necessidade" : "Redes sociais, referências e parceiros"}
+            hint={isPerson ? "Ex.: hospital, médico, escola, clínica veterinária, igreja ou associação de bairro." : "Ex.: clínicas parceiras, ONGs que conhecem seu trabalho."}
+          >
             <Textarea id="activity_references" name="activity_references" defaultValue={(p.activity_references as string) ?? ""} />
           </Field>
           {isProtector && (
             <label className="flex items-start gap-3 text-sm">
               <input type="checkbox" name="independent_declaration" defaultChecked={Boolean(p.independent_declaration_accepted_at)} className="mt-1 size-4 accent-[var(--color-hope)]" />
-              Declaro, sob as penas da lei, que atuo como protetor(a) independente, que as informações prestadas são verdadeiras e que usarei os recursos exclusivamente nas finalidades das campanhas, prestando contas com comprovantes.
+              {isPerson
+                ? "Declaro, sob as penas da lei, que as informações e documentos enviados são verdadeiros, que a necessidade descrita é real, que tenho autorização da pessoa beneficiada (ou de seu responsável legal) para criar a arrecadação e que usarei os recursos exclusivamente na finalidade informada, prestando contas com comprovantes."
+                : "Declaro, sob as penas da lei, que atuo como protetor(a) independente, que as informações prestadas são verdadeiras e que usarei os recursos exclusivamente nas finalidades das campanhas, prestando contas com comprovantes."}
             </label>
           )}
           <Button type="submit" variant="outline" disabled={!editable && status !== "approved"}>Salvar dados privados</Button>
@@ -137,14 +160,18 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       <Card className="p-5 sm:p-6">
         <h2 className="text-lg font-bold">3. Documentos</h2>
         <p className="mt-1 text-sm text-muted">
-          {isProtector ? "Envie documento de identificação e evidências de atuação (fotos com data, notas de clínicas, referências)." : "Envie cartão CNPJ, estatuto e ata da diretoria vigente."}{" "}
+          {isPerson
+            ? "Envie seu documento de identidade e comprovantes da necessidade (laudo médico, orçamento, fotos, boletim de ocorrência em emergências). Eles são vistos só pela equipe de análise."
+            : isProtector
+              ? "Envie documento de identificação e evidências de atuação (fotos com data, notas de clínicas, referências)."
+              : "Envie cartão CNPJ, estatuto e ata da diretoria vigente."}{" "}
           PDF, JPG, PNG ou WEBP, até 4 MB. Armazenamento privado.
         </p>
         {(docs ?? []).length > 0 && (
           <ul className="mt-4 divide-y divide-line rounded-xl border border-line">
             {(docs ?? []).map((d) => (
               <li key={d.id as string} className="flex items-center justify-between gap-3 p-3 text-sm">
-                <span><strong>{DOC_TYPES[d.document_type as string]}</strong> · {d.file_name as string}</span>
+                <span><strong>{docTypes[d.document_type as string] ?? DOC_TYPES[d.document_type as string]}</strong> · {d.file_name as string}</span>
                 <span className="text-xs text-muted">{d.review_status === "pending" ? "Aguardando conferência" : d.review_status === "accepted" ? "Aceito" : "Recusado"}</span>
               </li>
             ))}
@@ -155,7 +182,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <Field id="document_type" label="Tipo">
             <Select id="document_type" name="document_type" required defaultValue="">
               <option value="" disabled>Selecione</option>
-              {Object.entries(DOC_TYPES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              {Object.entries(docTypes).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </Select>
           </Field>
           <Field id="file" label="Arquivo">

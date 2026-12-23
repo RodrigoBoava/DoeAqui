@@ -3,37 +3,58 @@
  *
  * Nenhum componente deve escrever o nome da marca diretamente: use `brand.*`.
  * Para trocar o nome, logotipo, cores ou contatos, altere APENAS este arquivo
- * (e os arquivos de imagem em /public/brand).
+ * (e os arquivos de imagem em /public/brand, gerados a partir do logotipo oficial).
  *
  * ATENÇÃO: não preencha CNPJ, endereço ou representantes com dados inventados.
  * A identificação institucional real fica em `institution` e começa vazia.
  */
 
 export const brand = {
-  /** Nome provisório. Substitua quando a marca for definida. */
-  name: "Elo Solidário",
-  shortName: "Elo",
-  slogan: "Ajuda que chega. Transparência que você vê.",
+  /** Nome oficial. Antes do lançamento comercial: verificar domínio e registro no INPI. */
+  name: "DoeAqui",
+  shortName: "DoeAqui",
+  /** Assinatura institucional (aparece junto ao logotipo e no rodapé). */
+  tagline: "Solidariedade que transforma",
+  slogan: "Sua ajuda pode mudar uma história.",
   description:
-    "Plataforma de doações que conecta quem quer ajudar a organizações e protetores verificados, com prestação de contas pública de cada real arrecadado.",
+    "Plataforma de doações para pessoas, animais e causas: qualquer pessoa ou organização verificada pode pedir ajuda, e cada real arrecadado tem prestação de contas pública.",
+
+  /** Chamadas institucionais aprovadas para uso em páginas e campanhas. */
+  messages: {
+    everyHelp: "Toda ajuda faz a diferença.",
+    smallContribution: "Uma pequena contribuição pode transformar uma vida.",
+    findCause: "Encontre uma causa para apoiar.",
+    tellStory: "Crie sua campanha e conte sua história.",
+    together: "Juntos, podemos fazer mais.",
+  },
 
   logo: {
-    /** SVG com fundo transparente. Use `currentColor` para herdar a cor. */
-    src: "/brand/logo.svg",
-    alt: "Logotipo",
+    /** Símbolo (marcador + coração). Versões completas em /public/brand. */
+    src: "/brand/symbol.svg",
+    horizontal: "/brand/logo-horizontal.svg",
+    horizontalWhite: "/brand/logo-horizontal-white.svg",
+    stacked: "/brand/logo-stacked.svg",
+    alt: "DoeAqui",
     width: 32,
     height: 32,
   },
-  favicon: "/favicon.ico",
-  ogImage: "/brand/og-image.png",
 
-  /** Paleta institucional (também exposta como variáveis CSS em globals.css). */
+  /**
+   * Paleta oficial (espelhada como variáveis CSS em globals.css).
+   * Os nomes técnicos dos tokens (hope/trust/warmth) foram mantidos para não
+   * alterar centenas de classes; os valores agora seguem a identidade DoeAqui.
+   */
   colors: {
-    hope: "#16845B", // verde esperança — ação principal
-    warmth: "#F2A94A", // amarelo acolhimento — detalhes
-    trust: "#203B50", // azul confiança — institucional
-    offWhite: "#F7F5EF", // fundos claros
-    graphite: "#252B2A", // texto
+    primary: "#2563EB", // azul royal — cor principal (token: hope)
+    primaryDark: "#1D4ED8",
+    primaryLight: "#E8EFFE", // fundo do selo do logotipo
+    navy: "#0F2A5C", // azul-marinho — títulos e áreas institucionais (token: trust)
+    orange: "#F97316", // laranja — detalhes e destaques (token: warmth)
+    orangeCta: "#C94D0B", // laranja para botões "Doar" com texto branco (contraste AA)
+    white: "#FFFFFF",
+    lightGray: "#F5F7FA", // fundos (token: offwhite)
+    line: "#E2E8F0",
+    text: "#172033",
   },
 
   social: {
