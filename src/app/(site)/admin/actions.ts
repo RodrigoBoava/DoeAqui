@@ -9,7 +9,7 @@ import { back, dbErrorMessage, str, validateUpload } from "@/server/action-utils
 import { requireStaff } from "@/server/auth";
 import { logger } from "@/server/logger";
 import { getPaymentProvider } from "@/server/payments/provider-factory";
-import type { ProviderId } from "@/server/payments/types";
+import { PaymentProviderError, type ProviderId } from "@/server/payments/types";
 
 /**
  * Ações administrativas. requireStaff exige papel de equipe + MFA (aal2).
@@ -150,9 +150,14 @@ export async function requestRefundAction(formData: FormData) {
 
   try {
     await getPaymentProvider(tx.provider as ProviderId).refundPayment(tx.external_id as string, amount, reason);
-  } catch {
+  } catch (error) {
     logger.error("refund.gateway_failed", { refundId: String(refundId) });
-    back(path, "erro", "Estorno registrado, mas o gateway recusou ou falhou. Verifique no painel do gateway.");
+    // Falha de rede é ambígua (o gateway pode ter recebido): o valor continua reservado.
+    if (error instanceof PaymentProviderError && error.retryable) {
+      back(path, "erro", "Sem resposta do gateway. Confira no painel do gateway se o estorno foi feito antes de tentar de novo.");
+    }
+    await db.rpc("mark_refund_failed", { p_refund_id: refundId });
+    back(path, "erro", "O gateway recusou o estorno. Nada foi estornado e o valor foi liberado para nova tentativa.");
   }
   revalidatePath(path);
   back(path, "ok", "Estorno solicitado ao gateway. Será lançado no livro após a confirmação.");

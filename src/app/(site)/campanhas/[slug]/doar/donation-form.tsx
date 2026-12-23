@@ -63,8 +63,9 @@ export function DonationForm({
   defaultEmail: string;
 }) {
   // Uma chave por tentativa: reenvios (duplo clique, rede instável) não criam cobrança duplicada.
-  // Inicialização preguiçosa: gerada uma única vez por montagem do formulário.
-  const [idempotencyKey] = useState(newKey);
+  // Só é trocada quando o servidor responde que a tentativa falhou; sem isso, a chave antiga
+  // ficaria presa a uma doação sem cobrança e nenhuma nova tentativa funcionaria.
+  const [idempotencyKey, setIdempotencyKey] = useState(newKey);
 
   const [serverError, setServerError] = useState<string | null>(null);
   const [success, setSuccess] = useState<Success | null>(null);
@@ -118,8 +119,14 @@ export function DonationForm({
         publicMessage: values.publicMessage,
         idempotencyKey: idempotencyKey,
         acceptedDonationPolicy: true,
-      });
+      }).catch(() => null);
+      if (!result) {
+        // Sem resposta (rede): mantém a chave, porque a cobrança pode ter sido criada.
+        setServerError("Sem conexão com o servidor. Confira sua internet e tente de novo; você não será cobrado duas vezes.");
+        return;
+      }
       if (!result.ok) {
+        setIdempotencyKey(newKey());
         setServerError(result.error);
         for (const [field, messages] of Object.entries(result.fieldErrors ?? {})) {
           if (field in values) setError(field as keyof FormValues, { message: messages[0] });
@@ -193,7 +200,7 @@ export function DonationForm({
         <Field id="donorName" label="Nome completo" error={errors.donorName?.message} required>
           <Input id="donorName" autoComplete="name" aria-invalid={Boolean(errors.donorName)} aria-describedby={describedBy("donorName", errors.donorName)} {...register("donorName")} />
         </Field>
-        <Field id="donorEmail" label="E-mail" hint="Enviaremos o recibo para este e-mail." error={errors.donorEmail?.message} required>
+        <Field id="donorEmail" label="E-mail" hint="Identifica sua doação. O recibo fica disponível em Minha conta." error={errors.donorEmail?.message} required>
           <Input id="donorEmail" type="email" autoComplete="email" aria-invalid={Boolean(errors.donorEmail)} aria-describedby={describedBy("donorEmail", errors.donorEmail, true)} {...register("donorEmail")} />
         </Field>
         <Field
@@ -268,6 +275,9 @@ export function DonationForm({
   );
 }
 
+/** Situações em que o pagamento não vai mais ser confirmado. */
+const CLOSED = ["failed", "expired", "cancelled"];
+
 function PixPayment({ data, campaignSlug }: { data: Success; campaignSlug: string }) {
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<string>("pending");
@@ -275,11 +285,12 @@ function PixPayment({ data, campaignSlug }: { data: Success; campaignSlug: strin
 
   // Consulta periódica: a confirmação vem do servidor (webhook), nunca do navegador.
   useEffect(() => {
-    if (status === "paid") return;
+    if (status === "paid" || CLOSED.includes(status)) return;
     const timer = setInterval(async () => {
-      const r = await getDonationStatusAction({ donationId: data.donationId, idempotencyKey: data.idempotencyKey });
-      if (r.status) setStatus(r.status);
-    }, 4000);
+      if (document.hidden) return;
+      const r = await getDonationStatusAction({ donationId: data.donationId, idempotencyKey: data.idempotencyKey }).catch(() => null);
+      if (r?.status) setStatus(r.status);
+    }, 5000);
     return () => clearInterval(timer);
   }, [data.donationId, data.idempotencyKey, status]);
 
@@ -334,8 +345,13 @@ function PixPayment({ data, campaignSlug }: { data: Success; campaignSlug: strin
             <Button
               variant="outline"
               onClick={async () => {
-                await navigator.clipboard.writeText(data.pixCopyPaste!);
-                setCopied(true);
+                try {
+                  await navigator.clipboard.writeText(data.pixCopyPaste!);
+                  setCopied(true);
+                } catch {
+                  // Navegador sem permissão de cópia (comum dentro de apps): seleciona para copiar à mão.
+                  document.querySelector<HTMLInputElement>("#pix-code")?.select();
+                }
               }}
               aria-live="polite"
             >
@@ -347,8 +363,8 @@ function PixPayment({ data, campaignSlug }: { data: Success; campaignSlug: strin
       )}
 
       <p className="mt-6 flex items-center gap-2 text-sm text-muted" role="status" aria-live="polite">
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-        {status === "failed" || status === "expired" || status === "cancelled"
+        {!CLOSED.includes(status) && <Loader2 className="size-4 animate-spin" aria-hidden />}
+        {CLOSED.includes(status)
           ? "O pagamento não foi concluído. Você pode tentar novamente."
           : "Aguardando a confirmação do pagamento…"}
       </p>

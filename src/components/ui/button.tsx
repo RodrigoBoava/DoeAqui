@@ -18,9 +18,9 @@ export const buttonVariants = cva(
         link: "rounded-none px-0 text-hope underline-offset-4 hover:underline",
       },
       size: {
-        sm: "h-9 px-4 text-sm",
+        sm: "h-10 px-4 text-sm sm:h-9",
         md: "h-11 px-5 text-[0.95rem]",
-        lg: "h-13 px-7 text-base",
+        lg: "h-13 px-4 text-base min-[400px]:px-7",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

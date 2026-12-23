@@ -70,6 +70,10 @@
   body {
     font-family: var(--font-sans);
     line-height: 1.6;
+    /* Textos digitados por usuários podem ter palavras/links enormes. */
+    overflow-wrap: break-word;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
 
   h1,

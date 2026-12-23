@@ -64,7 +64,7 @@ export default function CreateFundraiserPage() {
     <>
       <section className="relative overflow-hidden border-b border-line/70 bg-white">
         <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 size-[30rem] rounded-full bg-hope-100/70 blur-3xl" />
-        <Container className="relative grid gap-10 py-16 sm:py-20 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+        <Container className="relative grid grid-cols-[minmax(0,1fr)] gap-10 py-16 sm:py-20 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <div className="animate-fade-in">
             <p className="inline-flex items-center gap-2 rounded-full border border-hope/20 bg-hope-50 px-3 py-1 text-sm font-semibold text-hope-700">
               <BadgeCheck className="size-4" aria-hidden /> Aberto a qualquer pessoa com CPF

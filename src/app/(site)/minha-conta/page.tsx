@@ -11,7 +11,7 @@ import { Card, Container, EmptyState, Skeleton } from "@/components/ui/primitive
 import { formatBRL } from "@/lib/money";
 import { getServerClient } from "@/lib/supabase/server";
 import { formatDateTime } from "@/lib/utils";
-import { requireUser } from "@/server/auth";
+import { isStaff, requireUser } from "@/server/auth";
 import { cancelRecurringAction, updatePreferencesAction } from "./actions";
 
 export const metadata: Metadata = { title: "Minha conta", robots: { index: false } };
@@ -59,8 +59,9 @@ async function Account() {
           <h1 className="text-3xl font-extrabold">Olá{user.name ? `, ${user.name.split(" ")[0]}` : ""}</h1>
           <p className="mt-1 text-muted">{user.email}</p>
         </div>
-        <div className="flex gap-2">
-          <ButtonLink href="/painel" variant="outline" size="sm">Área da organização</ButtonLink>
+        <div className="flex flex-wrap gap-2">
+          {isStaff(user) && <ButtonLink href="/admin" variant="outline" size="sm">Administração</ButtonLink>}
+          <ButtonLink href="/painel" variant="outline" size="sm">Minhas arrecadações</ButtonLink>
           <form action={signOutAction}>
             <Button type="submit" variant="ghost" size="sm">Sair</Button>
           </form>
@@ -77,7 +78,7 @@ async function Account() {
             <EmptyState icon={<HeartHandshake />} title="Você ainda não fez doações" action={<ButtonLink href="/campanhas">Encontrar uma campanha</ButtonLink>} />
           </div>
         ) : (
-          <Card className="mt-4 overflow-x-auto">
+          <Card className="mt-4 overflow-x-auto" role="region" aria-label="Minhas doações" tabIndex={0}>
             <table className="w-full min-w-[640px] text-sm">
               <thead className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
                 <tr>

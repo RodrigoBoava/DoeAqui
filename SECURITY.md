@@ -28,7 +28,7 @@ Envie para o e-mail de segurança da equipe (a definir em `src/config/brand.ts` 
 | Upload | Tipo declarado **e** assinatura binária (magic bytes), limite de 4 MB, caminho gerado no servidor (UUID) |
 | Logs | JSON estruturado sem dados pessoais; payloads de webhook passam por `redactPersonalData` |
 | Auditoria | `audit_logs` append-only (papéis, decisões, pagamentos, despesas, repasses, reversões) |
-| Cabeçalhos | `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS; `noindex` em áreas privadas |
+| Cabeçalhos | CSP básica (`base-uri`, `object-src`, `frame-ancestors`, `form-action`), `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS; `noindex` em áreas privadas |
 | Segredos | Só em variáveis de ambiente; `server-only` impede import no navegador; `.env*` no `.gitignore` |
 | Produção de pagamentos | Bloqueada sem `PAYMENTS_PRODUCTION_APPROVED=true`; sandbox proibido em produção |
 | Ações financeiras críticas | Exigem digitar `CONFIRMO` (aprovar repasse, registrar pagamento, estornar) |
@@ -39,7 +39,7 @@ Envie para o e-mail de segurança da equipe (a definir em `src/config/brand.ts` 
 - [ ] Conectar monitoramento de erros (Sentry ou similar) ao `logger`.
 - [ ] Trocar o rate limit em memória por armazenamento compartilhado (Upstash Redis ou tabela no Postgres).
 - [ ] Criptografar `organization_private_details.bank_account` com Supabase Vault.
-- [ ] Configurar CSP com nonce no `proxy.ts`.
+- [ ] Restringir scripts na CSP com nonce no `proxy.ts`.
 - [ ] Restringir o webhook do Asaas aos IPs oficiais (firewall da Vercel).
 - [ ] Alertas para eventos financeiros suspeitos (chargeback, divergência de conciliação, muitas doações do mesmo IP).
 - [ ] Revisar a lista de membros com papéis de equipe trimestralmente.

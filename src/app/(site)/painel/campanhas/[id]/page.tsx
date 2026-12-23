@@ -10,7 +10,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Card, Notice, Skeleton } from "@/components/ui/primitives";
 import { formatBRL } from "@/lib/money";
 import { getServerClient } from "@/lib/supabase/server";
-import { formatDate, formatDateTime } from "@/lib/utils";
+import { formatDate, formatDateTime, toDateInput } from "@/lib/utils";
 import { requireUser } from "@/server/auth";
 import { EXPENSE_CATEGORY_LABELS, listCategories, mediaUrl } from "@/server/repositories/public-data";
 import {
@@ -107,7 +107,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                 story: c.story as string,
                 city: c.city as string,
                 state: c.state as string,
-                ends_at: c.ends_at ? String(c.ends_at).slice(0, 10) : "",
+                ends_at: toDateInput(c.ends_at as string | null),
                 surplus_policy: c.surplus_policy as string,
               }}
             />

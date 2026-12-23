@@ -50,7 +50,9 @@ export async function getDonationStatusAction(input: z.input<typeof statusSchema
 /** SOMENTE SANDBOX: simula a confirmação do PIX pelo gateway (fluxo idêntico ao webhook real). */
 export async function simulateSandboxPaymentAction(input: z.input<typeof statusSchema>) {
   const env = getServerEnv();
-  if (env.PAYMENT_PROVIDER !== "sandbox" || env.PAYMENT_ENVIRONMENT !== "sandbox") return { ok: false };
+  if (env.PAYMENT_PROVIDER !== "sandbox" || env.PAYMENT_ENVIRONMENT !== "sandbox" || process.env.VERCEL_ENV === "production") {
+    return { ok: false };
+  }
   const parsed = statusSchema.safeParse(input);
   if (!parsed.success) return { ok: false };
 

@@ -37,6 +37,8 @@ async function Overview() {
 
   if (orgs.length === 0) {
     return (
+      <>
+      <h1 className="mb-6 text-2xl font-extrabold">Suas arrecadações</h1>
       <EmptyState
         title="Você ainda não criou nenhuma arrecadação"
         action={
@@ -49,6 +51,7 @@ async function Overview() {
         Qualquer pessoa com CPF pode pedir ajuda para si, para alguém, para um animal ou uma causa. ONGs, canis e
         protetores também podem se cadastrar. Tudo passa por uma revisão rápida antes de ir ao ar.
       </EmptyState>
+      </>
     );
   }
 
@@ -79,7 +82,7 @@ async function Overview() {
               <ul className="mt-2 divide-y divide-line">
                 {org.campaigns.map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                    <Link href={`/painel/campanhas/${c.id}`} className="font-medium text-trust hover:underline">{c.title}</Link>
+                    <Link href={`/painel/campanhas/${c.id}`} className="min-w-0 py-1.5 font-medium text-trust hover:underline">{c.title}</Link>
                     <StatusBadge status={c.status} />
                   </li>
                 ))}

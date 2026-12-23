@@ -36,6 +36,8 @@ type LogoProps = {
   size?: "sm" | "md" | "lg";
   /** Mostra a assinatura "SOLIDARIEDADE QUE TRANSFORMA". */
   tagline?: boolean;
+  /** Esconde a assinatura em telas estreitas, onde ela não cabe ao lado do menu. */
+  compactOnMobile?: boolean;
   className?: string;
 };
 
@@ -45,7 +47,7 @@ const SIZES = {
   lg: { symbol: "size-14", name: "text-3xl", tag: "text-[0.72rem]" },
 } as const;
 
-export function Logo({ tone = "light", size = "md", tagline = false, className }: LogoProps) {
+export function Logo({ tone = "light", size = "md", tagline = false, compactOnMobile = false, className }: LogoProps) {
   const s = SIZES[size];
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
@@ -65,6 +67,7 @@ export function Logo({ tone = "light", size = "md", tagline = false, className }
             className={cn(
               "mt-1 font-display font-semibold uppercase tracking-[0.06em]",
               s.tag,
+              compactOnMobile && "hidden min-[480px]:block lg:hidden xl:block",
               tone === "dark" ? "text-white/80" : "text-muted",
             )}
           >

@@ -31,7 +31,7 @@ export function SignInForm({ next }: { next: string }) {
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next} />
       <Field id="email" label="E-mail" required>
-        <Input id="email" name="email" type="email" autoComplete="email" required />
+        <Input id="email" name="email" type="email" autoComplete="email" defaultValue={state?.values?.email} required />
       </Field>
       <Field id="password" label="Senha" required>
         <Input id="password" name="password" type="password" autoComplete="current-password" required />
@@ -55,16 +55,16 @@ export function SignUpForm({ next }: { next: string }) {
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next} />
       <Field id="fullName" label="Nome completo" error={fe.fullName} required>
-        <Input id="fullName" name="fullName" autoComplete="name" required />
+        <Input id="fullName" name="fullName" defaultValue={state?.values?.fullName} autoComplete="name" required />
       </Field>
       <Field id="email" label="E-mail" error={fe.email} required>
-        <Input id="email" name="email" type="email" autoComplete="email" required />
+        <Input id="email" name="email" type="email" autoComplete="email" defaultValue={state?.values?.email} required />
       </Field>
       <Field id="password" label="Senha" hint="Mínimo de 10 caracteres, com letras e números." error={fe.password} required>
         <Input id="password" name="password" type="password" autoComplete="new-password" minLength={10} required />
       </Field>
       <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name="acceptTerms" required className="mt-1 size-4 accent-[var(--color-hope)]" />
+        <input type="checkbox" name="acceptTerms" defaultChecked={state?.values?.acceptTerms === "on"} required className="mt-1 size-4 accent-[var(--color-hope)]" />
         <span>
           Li e aceito os{" "}
           <Link href="/termos-de-uso" target="_blank" className="font-semibold text-hope underline">
@@ -79,7 +79,7 @@ export function SignUpForm({ next }: { next: string }) {
       </label>
       {fe.acceptTerms && <p className="text-xs text-danger">{fe.acceptTerms}</p>}
       <label className="flex items-start gap-3 text-sm text-muted">
-        <input type="checkbox" name="marketing" className="mt-1 size-4 accent-[var(--color-hope)]" />
+        <input type="checkbox" name="marketing" defaultChecked={state?.values?.marketing === "on"} className="mt-1 size-4 accent-[var(--color-hope)]" />
         Quero receber notícias das campanhas que apoiei por e-mail (opcional).
       </label>
       {state?.error && <Notice tone="danger">{state.error}</Notice>}
@@ -94,7 +94,7 @@ export function ResetRequestForm() {
   return (
     <form action={action} className="space-y-4">
       <Field id="email" label="E-mail da conta" required>
-        <Input id="email" name="email" type="email" autoComplete="email" required />
+        <Input id="email" name="email" type="email" autoComplete="email" defaultValue={state?.values?.email} required />
       </Field>
       {state?.error && <Notice tone="danger">{state.error}</Notice>}
       <Submit pending={pending}>Enviar link</Submit>

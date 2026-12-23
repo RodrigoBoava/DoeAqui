@@ -36,7 +36,7 @@ export function CampaignFields({
           </Select>
         </Field>
         <Field id="goal" label="Meta (R$)" hint="Valor total necessário." required>
-          <Input id="goal" name="goal" inputMode="decimal" required placeholder="5.000,00" defaultValue={d.goal} />
+          <Input id="goal" name="goal" inputMode="decimal" required placeholder="5.000,00" pattern="(R\$ ?)?(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?" title="Use o formato 5.000,00" defaultValue={d.goal} />
         </Field>
       </div>
       <Field id="need_description" label="Qual é a necessidade?" required>

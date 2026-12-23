@@ -21,7 +21,15 @@ const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
 /** Datas são armazenadas em UTC e apresentadas no fuso de São Paulo. */
 export function formatDate(value: string | Date | null | undefined): string {
   if (!value) return "—";
+  // Coluna DATE ("2026-12-15") não tem fuso: ao meio-dia UTC, o dia é o mesmo no Brasil.
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return dateFormatter.format(new Date(`${value}T12:00:00Z`));
   return dateFormatter.format(typeof value === "string" ? new Date(value) : value);
+}
+
+/** Valor para <input type="date"> no fuso de São Paulo (AAAA-MM-DD). */
+export function toDateInput(value: string | null | undefined): string {
+  if (!value) return "";
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(value));
 }
 
 export function formatDateTime(value: string | Date | null | undefined): string {

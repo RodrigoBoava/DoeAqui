@@ -153,6 +153,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                 : "Declaro, sob as penas da lei, que atuo como protetor(a) independente, que as informações prestadas são verdadeiras e que usarei os recursos exclusivamente nas finalidades das campanhas, prestando contas com comprovantes."}
             </label>
           )}
+          {status === "approved" && (
+            <Notice tone="warning">Alterar CPF, CNPJ ou dados bancários envia seu cadastro para uma nova análise.</Notice>
+          )}
           <Button type="submit" variant="outline" disabled={!editable && status !== "approved"}>Salvar dados privados</Button>
         </form>
       </Card>
@@ -171,8 +174,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <ul className="mt-4 divide-y divide-line rounded-xl border border-line">
             {(docs ?? []).map((d) => (
               <li key={d.id as string} className="flex items-center justify-between gap-3 p-3 text-sm">
-                <span><strong>{docTypes[d.document_type as string] ?? DOC_TYPES[d.document_type as string]}</strong> · {d.file_name as string}</span>
-                <span className="text-xs text-muted">{d.review_status === "pending" ? "Aguardando conferência" : d.review_status === "accepted" ? "Aceito" : "Recusado"}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]"><strong>{docTypes[d.document_type as string] ?? DOC_TYPES[d.document_type as string]}</strong> · {d.file_name as string}</span>
+                <span className="shrink-0 text-xs text-muted">{d.review_status === "pending" ? "Aguardando conferência" : d.review_status === "accepted" ? "Aceito" : "Recusado"}</span>
               </li>
             ))}
           </ul>

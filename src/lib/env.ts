@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeOrigin } from "./url";
 
 /**
  * Variáveis de ambiente.
@@ -16,9 +17,12 @@ const publicSchema = z.object({
 });
 
 export const publicEnv = publicSchema.parse({
-  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || undefined,
-  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL || undefined,
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || undefined,
+  // Sem a variável, a Vercel informa o domínio de produção (evita links e sitemap apontando para localhost).
+  NEXT_PUBLIC_SITE_URL:
+    normalizeOrigin(process.env.NEXT_PUBLIC_SITE_URL, "NEXT_PUBLIC_SITE_URL") ??
+    normalizeOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL, "VERCEL_PROJECT_PRODUCTION_URL"),
+  NEXT_PUBLIC_SUPABASE_URL: normalizeOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL, "NEXT_PUBLIC_SUPABASE_URL"),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || undefined,
 });
 
 export function supabaseIsConfigured(): boolean {

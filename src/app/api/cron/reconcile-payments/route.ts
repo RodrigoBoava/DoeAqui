@@ -21,25 +21,32 @@ export async function GET(request: Request) {
 
   const db = getAdminClient();
   const repo = new SupabasePaymentRepository(db);
-  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString();
+  const pick = (statuses: string[], since: string, limit: number) =>
+    db
+      .from("payment_transactions")
+      .select("id, provider, external_id, amount_cents")
+      .in("status", statuses)
+      .gte("created_at", since)
+      .not("external_id", "is", null)
+      .order("last_synced_at", { ascending: true, nullsFirst: true })
+      .limit(limit);
 
-  const { data, error } = await db
-    .from("payment_transactions")
-    .select("id, provider, external_id, amount_cents")
-    .in("status", ["created", "pending", "paid", "partially_refunded"])
-    .gte("updated_at", since)
-    .not("external_id", "is", null)
-    .order("updated_at", { ascending: true })
-    .limit(100);
-
-  if (error) {
+  // Em aberto primeiro (webhook perdido = doação não contada). Depois, as já pagas, para detectar
+  // estornos e contestações, em rodízio pela última conferência.
+  const [open, settled] = await Promise.all([
+    pick(["created", "pending"], daysAgo(30), 150),
+    pick(["paid", "partially_refunded"], daysAgo(120), 100),
+  ]);
+  if (open.error || settled.error) {
     logger.error("reconcile.query_failed");
     return NextResponse.json({ error: "query_failed" }, { status: 500 });
   }
+  const transactions = [...(open.data ?? []), ...(settled.data ?? [])];
 
   let applied = 0;
   let failed = 0;
-  for (const tx of data ?? []) {
+  for (const tx of transactions) {
     try {
       const provider = getPaymentProvider(tx.provider as ProviderId);
       const snapshot = await provider.getPayment(tx.external_id as string);
@@ -56,6 +63,6 @@ export async function GET(request: Request) {
     }
   }
 
-  logger.info("reconcile.done", { checked: data?.length ?? 0, applied, failed });
-  return NextResponse.json({ checked: data?.length ?? 0, applied, failed });
+  logger.info("reconcile.done", { checked: transactions.length, applied, failed });
+  return NextResponse.json({ checked: transactions.length, applied, failed });
 }

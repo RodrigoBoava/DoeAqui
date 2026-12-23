@@ -84,6 +84,19 @@ export class SupabasePaymentRepository implements PaymentRepository {
   }
 
   async applyPaymentUpdate(transactionId: string, s: PaymentSnapshot) {
+    const result = await this.rpcApply(transactionId, s);
+    // Webhook de pagamento perdido: a primeira notícia já é um estorno/contestação. Registra a
+    // doação e depois o estorno; sem isso, o banco recusa o salto e o dinheiro some do livro.
+    const skippedPaid =
+      result.reason === "transition_not_allowed" &&
+      ["created", "pending"].includes(result.from ?? "") &&
+      ["refunded", "partially_refunded", "charged_back"].includes(s.status);
+    if (!skippedPaid) return result;
+    await this.rpcApply(transactionId, { ...s, status: "paid", refundedTotalCents: undefined });
+    return this.rpcApply(transactionId, s);
+  }
+
+  private async rpcApply(transactionId: string, s: PaymentSnapshot) {
     const { data, error } = await this.db.rpc("apply_payment_update", {
       p_transaction_id: transactionId,
       p_status: s.status,
@@ -93,6 +106,6 @@ export class SupabasePaymentRepository implements PaymentRepository {
       p_refunded_total_cents: s.refundedTotalCents ?? null,
     });
     if (error) throw new Error(`Falha ao aplicar pagamento: ${error.message}`);
-    return data as { applied: boolean; reason?: string };
+    return data as { applied: boolean; reason?: string; from?: string };
   }
 }

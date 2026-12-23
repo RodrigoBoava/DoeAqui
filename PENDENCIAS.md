@@ -43,7 +43,9 @@ Itens que **dependem de você, de advogado, de contador ou do gateway**. O softw
 | O4 | Uploads acima de 4 MB: URLs assinadas de upload direto ao Storage |
 | O5 | Monitoramento de erros e alertas financeiros |
 | O6 | Rodar `npm run test:e2e:full` com Supabase local (não executado neste ambiente: ver relatório de testes) |
-| O7 | Vercel Cron a cada 15 min exige plano Pro (no Hobby, diário) |
+| O7 | Conciliação roda 1x por dia (limite do Vercel Hobby). Antes de receber doações reais, usar o plano Pro com intervalo de 15 min |
 | O8 | Fotos reais e autorizadas para as primeiras campanhas |
 | O9 | Definir e-mails transacionais (SMTP próprio no Supabase Auth) |
 | O10 | Gerar tipos do banco (`supabase gen types typescript`) e tipar o cliente |
+| O11 | **Regra contábil**: repasse e despesa paga com o repasse descontam o saldo duas vezes. Definir com o contador (ver `docs/AUDITORIA-2026-12-23.md`) |
+| O12 | Vencimento da verificação (1 ano) é gravado, mas nada o aplica automaticamente |

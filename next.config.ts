@@ -1,18 +1,15 @@
 import type { NextConfig } from "next";
+import { normalizeOrigin } from "./src/lib/url";
 
-const supabaseHost = (() => {
-  try {
-    return process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : null;
-  } catch {
-    return null;
-  }
-})();
+const supabaseOrigin = normalizeOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL, "NEXT_PUBLIC_SUPABASE_URL");
+const supabaseHost = supabaseOrigin ? new URL(supabaseOrigin).hostname : null;
 
 /**
  * Cabeçalhos de segurança aplicados a todas as rotas.
- * CSP com nonce pode ser adicionada via proxy.ts (ver docs/SECURITY.md).
+ * A CSP abaixo cobre o que não depende de nonce; restringir scripts exige nonce no proxy.ts (ver SECURITY.md).
  */
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

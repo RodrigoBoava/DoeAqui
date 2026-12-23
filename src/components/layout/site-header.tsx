@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Plus } from "lucide-react";
-import { brand } from "@/config/brand";
 import { Logo } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
@@ -24,9 +23,10 @@ export function SiteHeader() {
       >
         Pular para o conteúdo
       </a>
-      <Container className="flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="shrink-0 rounded-xl" aria-label={`${brand.name} — página inicial`}>
-          <Logo tagline />
+      <Container className="flex h-16 items-center justify-between gap-2 sm:gap-4">
+        <Link href="/" className="shrink-0 rounded-xl" >
+          <span className="sr-only">Página inicial · </span>
+          <Logo tagline compactOnMobile />
         </Link>
 
         <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
@@ -34,14 +34,14 @@ export function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-full px-3.5 py-2 text-sm font-medium text-graphite/80 transition-colors hover:bg-hope-50 hover:text-hope-700"
+              className="whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium xl:px-3.5 text-graphite/80 transition-colors hover:bg-hope-50 hover:text-hope-700"
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <ButtonLink href="/criar-arrecadacao" size="sm" className="hidden sm:inline-flex">
             <Plus aria-hidden />
             Criar arrecadação
@@ -49,7 +49,7 @@ export function SiteHeader() {
           <Suspense fallback={<span className="hidden h-9 w-20 sm:block" />}>
             <UserMenu />
           </Suspense>
-          <Suspense fallback={<span className="size-10 lg:hidden" aria-hidden />}>
+          <Suspense fallback={<span className="size-11 lg:hidden" aria-hidden />}>
             <MobileMenu links={NAV_LINKS} />
           </Suspense>
         </div>

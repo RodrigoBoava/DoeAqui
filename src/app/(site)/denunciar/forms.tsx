@@ -14,10 +14,10 @@ export function ComplaintForm({ campaignSlug }: { campaignSlug?: string }) {
   return (
     <form action={action} className="space-y-4">
       <Field id="campaignSlug" label="Endereço (slug) da campanha" hint="Preenchido automaticamente quando você vem da página da campanha.">
-        <Input id="campaignSlug" name="campaignSlug" defaultValue={campaignSlug} />
+        <Input id="campaignSlug" name="campaignSlug" defaultValue={state?.values?.campaignSlug ?? campaignSlug} />
       </Field>
       <Field id="reason" label="Motivo" required>
-        <Select id="reason" name="reason" required defaultValue="">
+        <Select key={state?.values?.reason} id="reason" name="reason" required defaultValue={state?.values?.reason ?? ""}>
           <option value="" disabled>Selecione</option>
           <option value="fraude">Suspeita de fraude</option>
           <option value="informacao_falsa">Informação falsa</option>
@@ -29,10 +29,10 @@ export function ComplaintForm({ campaignSlug }: { campaignSlug?: string }) {
         </Select>
       </Field>
       <Field id="description" label="Descreva o que aconteceu" required>
-        <Textarea id="description" name="description" required minLength={10} maxLength={5000} />
+        <Textarea id="description" name="description" required minLength={10} maxLength={5000} defaultValue={state?.values?.description} />
       </Field>
       <Field id="email" label="Seu e-mail (opcional)" hint="Para retornarmos, se necessário.">
-        <Input id="email" name="email" type="email" />
+        <Input id="email" name="email" type="email" defaultValue={state?.values?.email} />
       </Field>
       {state?.error && <Notice tone="danger">{state.error}</Notice>}
       <Button type="submit" disabled={pending}>Enviar denúncia</Button>
@@ -48,10 +48,10 @@ export function PrivacyRequestForm() {
   return (
     <form action={action} className="space-y-4">
       <Field id="email" label="E-mail cadastrado" required>
-        <Input id="email" name="email" type="email" required />
+        <Input id="email" name="email" type="email" required defaultValue={state?.values?.email} />
       </Field>
       <Field id="type" label="Tipo de solicitação" required>
-        <Select id="type" name="type" required defaultValue="access">
+        <Select key={state?.values?.type} id="type" name="type" required defaultValue={state?.values?.type ?? "access"}>
           <option value="access">Acesso aos meus dados</option>
           <option value="correction">Correção</option>
           <option value="deletion">Eliminação</option>
@@ -61,7 +61,7 @@ export function PrivacyRequestForm() {
         </Select>
       </Field>
       <Field id="details" label="Detalhes (opcional)">
-        <Textarea id="details" name="details" maxLength={4000} />
+        <Textarea id="details" name="details" maxLength={4000} defaultValue={state?.values?.details} />
       </Field>
       {state?.error && <Notice tone="danger">{state.error}</Notice>}
       <Button type="submit" disabled={pending}>Enviar solicitação</Button>

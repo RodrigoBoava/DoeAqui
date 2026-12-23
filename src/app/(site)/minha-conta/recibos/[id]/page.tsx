@@ -39,8 +39,8 @@ async function Receipt({ params }: { params: Promise<{ id: string }> }) {
   const inst = (data.institution_snapshot ?? {}) as { legal_name?: string; cnpj?: string };
 
   return (
-    <Card className="p-8 print:border-0 print:shadow-none">
-      <div className="flex items-start justify-between gap-4">
+    <Card className="p-5 sm:p-8 print:border-0 print:shadow-none">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Logo size="sm" tagline />
           <span className="sr-only">{brand.name}</span>

@@ -14,6 +14,7 @@ const PUBLIC_PAGES = [
   "/como-ajudamos",
   "/transparencia",
   "/seja-beneficiario",
+  "/criar-arrecadacao",
   "/perguntas-frequentes",
   "/politica-de-privacidade",
   "/termos-de-uso",
@@ -41,6 +42,26 @@ test.describe("páginas públicas", () => {
       await expect(page.locator("h1")).toHaveCount(1);
       await expectNoHorizontalOverflow(page);
     });
+  }
+});
+
+test("nenhuma página pública rola na horizontal, de 320px a 1920px", async ({ page, isMobile }) => {
+  test.skip(isMobile, "as larguras são definidas pelo próprio teste");
+  test.setTimeout(120_000);
+  for (const path of PUBLIC_PAGES) {
+    await page.goto(path);
+    for (const width of [320, 360, 375, 390, 414, 430, 600, 768, 820, 912, 1024, 1280, 1366, 1440, 1600, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${path} em ${width}px`).toBeLessThanOrEqual(1);
+      // Texto cortado por um bloco com overflow-hidden não gera rolagem; por isso é verificado à parte.
+      const clipped = await page.evaluate(() =>
+        Array.from(document.querySelectorAll("main h1, main h2, main p, main a, main button"))
+          .filter((el) => !el.closest(".overflow-x-auto") && el.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+          .map((el) => el.textContent?.trim().slice(0, 40)),
+      );
+      expect(clipped, `texto cortado em ${path}, ${width}px`).toEqual([]);
+    }
   }
 });
 

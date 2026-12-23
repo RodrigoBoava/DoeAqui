@@ -3,17 +3,17 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { publicEnv } from "@/lib/env";
+import { safeInternalPath } from "@/lib/url";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { getServerClient } from "@/lib/supabase/server";
 import { logger } from "@/server/logger";
 import { rateLimit } from "@/server/security/rate-limit";
 
-export type FormState = { error?: string; success?: string; fieldErrors?: Record<string, string> } | undefined;
+export type FormState = { error?: string; success?: string; fieldErrors?: Record<string, string>; values?: Record<string, string> } | undefined;
 
-/** Evita open redirect: só caminhos internos. */
-function safeNext(value: FormDataEntryValue | null, fallback = "/minha-conta"): string {
-  const s = typeof value === "string" ? value : "";
-  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : fallback;
+/** Devolve o que foi digitado (nunca a senha): o React limpa o formulário depois de cada envio. */
+function typed(formData: FormData, ...keys: string[]): Record<string, string> {
+  return Object.fromEntries(keys.map((k) => [k, String(formData.get(k) ?? "").slice(0, 300)]));
 }
 
 const LEGAL_VERSION = "2026-12-minuta";
@@ -26,27 +26,29 @@ const passwordSchema = z
   .regex(/\d/, "Inclua números");
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const values = typed(formData, "email");
   if (!(await rateLimit("signin", 10, 15 * 60 * 1000))) {
-    return { error: "Muitas tentativas. Aguarde alguns minutos." };
+    return { error: "Muitas tentativas. Aguarde alguns minutos.", values };
   }
   const db = await getServerClient();
   if (!db) return { error: "Autenticação ainda não configurada." };
   const parsed = z
     .object({ email: z.string().trim().email(), password: z.string().min(1).max(128) })
     .safeParse({ email: formData.get("email"), password: formData.get("password") });
-  if (!parsed.success) return { error: "Informe e-mail e senha." };
+  if (!parsed.success) return { error: "Informe e-mail e senha.", values };
 
   const { error } = await db.auth.signInWithPassword(parsed.data);
   if (error) {
     // Mensagem genérica: não revela se o e-mail existe.
-    return { error: "E-mail ou senha incorretos, ou e-mail ainda não confirmado." };
+    return { error: "E-mail ou senha incorretos, ou e-mail ainda não confirmado.", values };
   }
-  redirect(safeNext(formData.get("next")));
+  redirect(safeInternalPath(formData.get("next")));
 }
 
 export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const values = typed(formData, "fullName", "email", "acceptTerms", "marketing");
   if (!(await rateLimit("signup", 5, 60 * 60 * 1000))) {
-    return { error: "Muitas tentativas. Tente mais tarde." };
+    return { error: "Muitas tentativas. Tente mais tarde.", values };
   }
   const db = await getServerClient();
   if (!db) return { error: "Autenticação ainda não configurada." };
@@ -69,10 +71,10 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
     for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] ??= i.message;
-    return { error: "Verifique os campos.", fieldErrors };
+    return { error: "Verifique os campos.", fieldErrors, values };
   }
 
-  const next = safeNext(formData.get("next"));
+  const next = safeInternalPath(formData.get("next"));
   const { data, error } = await db.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -83,7 +85,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   });
   if (error) {
     logger.warn("auth.signup_failed", { code: error.code });
-    return { error: "Não foi possível criar a conta. Verifique os dados ou tente outro e-mail." };
+    return { error: "Não foi possível criar a conta. Verifique os dados ou tente outro e-mail.", values };
   }
 
   // Registro de consentimento (LGPD) com a versão dos documentos aceitos.
@@ -93,7 +95,17 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
       { consent_type: "privacy_policy", granted: true },
       { consent_type: "marketing_email", granted: parsed.data.marketing === "on" },
     ].map((c) => ({ ...c, user_id: data.user!.id, document_version: LEGAL_VERSION }));
-    await getAdminClient().from("consents").insert(consents);
+    // A conta já existe neste ponto: uma falha aqui é registrada, sem mostrar erro a quem se cadastrou.
+    try {
+      const admin = getAdminClient();
+      const { error: consentError } = await admin.from("consents").insert(consents);
+      if (consentError) logger.error("auth.consent_failed", { code: consentError.code });
+      else if (parsed.data.marketing === "on") {
+        await admin.from("profiles").update({ accepts_email_updates: true }).eq("id", data.user.id);
+      }
+    } catch {
+      logger.error("auth.consent_failed", { code: "admin_client" });
+    }
   }
 
   return { success: "Conta criada! Enviamos um link de confirmação para o seu e-mail." };
@@ -158,5 +170,5 @@ export async function verifyMfaAction(_prev: MfaState, formData: FormData): Prom
 
   const { error } = await db.auth.mfa.challengeAndVerify({ factorId, code: code.data });
   if (error) return { error: "Código inválido ou expirado.", factorId };
-  redirect(safeNext(formData.get("next"), "/admin"));
+  redirect(safeInternalPath(formData.get("next"), "/admin"));
 }

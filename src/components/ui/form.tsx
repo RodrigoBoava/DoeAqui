@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const fieldBase =
-  "w-full rounded-xl border border-line bg-white px-3.5 text-[0.95rem] text-graphite placeholder:text-muted/70 transition-colors focus:border-hope focus:outline-none focus:ring-2 focus:ring-hope/25 disabled:bg-offwhite aria-[invalid=true]:border-danger";
+  "w-full rounded-xl border border-line bg-white px-3.5 text-base text-graphite sm:text-[0.95rem] placeholder:text-muted/70 transition-colors focus:border-hope focus:outline-none focus:ring-2 focus:ring-hope/25 disabled:bg-offwhite aria-[invalid=true]:border-danger";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(fieldBase, "h-11", className)} {...props} />;

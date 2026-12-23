@@ -48,10 +48,10 @@ export function SiteFooter() {
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
             <h2 className="text-sm font-semibold text-white">{col.title}</h2>
-            <ul className="mt-3 space-y-2 text-sm">
+            <ul className="mt-3 space-y-1 text-sm md:space-y-2">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-white/75 hover:text-white hover:underline">
+                  <Link href={l.href} className="inline-block py-1.5 text-white/75 hover:text-white hover:underline md:py-0">
                     {l.label}
                   </Link>
                 </li>

@@ -55,7 +55,7 @@ async function List() {
                 <option value="dismissed">Arquivada</option>
               </Select>
               <label className="sr-only" htmlFor={`rn-${c.id}`}>Nota</label>
-              <Input id={`rn-${c.id}`} name="resolution_note" placeholder="Nota de resolução" defaultValue={(c.resolution_note as string) ?? ""} className="min-w-60 flex-1" />
+              <Input id={`rn-${c.id}`} name="resolution_note" placeholder="Nota de resolução" defaultValue={(c.resolution_note as string) ?? ""} className="min-w-full flex-1 sm:min-w-60" />
               <Button type="submit" size="sm">Salvar</Button>
             </form>
           </Card>

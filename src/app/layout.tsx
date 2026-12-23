@@ -26,6 +26,8 @@ export const metadata: Metadata = {
   },
   description: brand.description,
   applicationName: brand.name,
+  // "./" = a própria página, sem parâmetros de busca. Páginas com regra própria sobrescrevem.
+  alternates: { canonical: "./" },
   openGraph: {
     type: "website",
     locale: "pt_BR",
@@ -41,6 +43,8 @@ export const viewport: Viewport = {
   themeColor: brand.colors.lightGray,
   width: "device-width",
   initialScale: 1,
+  // Permite usar env(safe-area-inset-*) em iPhones com entalhe.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

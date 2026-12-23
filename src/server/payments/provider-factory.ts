@@ -15,7 +15,8 @@ export function getPaymentProvider(id?: ProviderId): PaymentProvider {
 
   switch (provider) {
     case "sandbox": {
-      if (env.PAYMENT_ENVIRONMENT === "production") {
+      // No site de produção da Vercel, um pagamento simulado viraria lançamento permanente no livro.
+      if (env.PAYMENT_ENVIRONMENT === "production" || process.env.VERCEL_ENV === "production") {
         throw new Error("Provedor sandbox bloqueado em produção.");
       }
       if (!env.SANDBOX_WEBHOOK_SECRET) {

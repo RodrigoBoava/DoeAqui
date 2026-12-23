@@ -8,7 +8,7 @@ export async function UserMenu() {
     return (
       <Link
         href="/entrar"
-        className="inline-flex h-9 items-center rounded-full px-3.5 text-sm font-semibold text-trust hover:bg-hope-50"
+        className="inline-flex h-11 items-center rounded-full px-3.5 text-sm font-semibold text-trust hover:bg-hope-50"
       >
         Entrar
       </Link>
@@ -23,11 +23,11 @@ export async function UserMenu() {
       )}
       <Link
         href="/minha-conta"
-        className="inline-flex h-9 items-center gap-2 rounded-full px-3 text-sm font-semibold text-trust hover:bg-hope-50"
+        className="inline-flex h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-trust hover:bg-hope-50"
       >
         <UserRound className="size-4" aria-hidden />
-        <span className="hidden sm:inline">Minha conta</span>
-        <span className="sr-only sm:hidden">Minha conta</span>
+        {/* Só o ícone onde o espaço é curto: celular e notebook estreito (menu completo + botões). */}
+        <span className="sr-only sm:not-sr-only lg:sr-only xl:not-sr-only">Minha conta</span>
       </Link>
     </div>
   );

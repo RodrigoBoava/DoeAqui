@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getServerClient } from "@/lib/supabase/server";
@@ -17,7 +18,8 @@ export interface SessionUser {
   mfa: boolean;
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+/** Memorizado por requisição: cabeçalho e página não repetem as consultas de sessão. */
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   // Sessão é sempre por requisição: nunca pré-renderizar no build.
   await connection();
   const db = await getServerClient();
@@ -43,7 +45,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     roles,
     mfa: aal?.currentLevel === "aal2",
   };
-}
+});
 
 export async function requireUser(next: string): Promise<SessionUser> {
   const user = await getSessionUser();

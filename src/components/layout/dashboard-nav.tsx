@@ -35,7 +35,7 @@ export function NavList({
                 href={n.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative block whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                  "relative block whitespace-nowrap rounded-xl px-3 py-3 text-sm lg:py-2 font-medium transition-colors",
                   isActive
                     ? "bg-hope-50 font-semibold text-hope-700 lg:before:absolute lg:before:inset-y-2 lg:before:-left-px lg:before:w-1 lg:before:rounded-full lg:before:bg-hope"
                     : "text-trust hover:bg-offwhite",

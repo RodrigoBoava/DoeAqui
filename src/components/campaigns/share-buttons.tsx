@@ -13,16 +13,21 @@ export function ShareButtons({ title, path }: { title: string; path: string }) {
     if (navigator.share) {
       try {
         await navigator.share({ title, url: url() });
-        return;
       } catch {
         // usuário cancelou
       }
+      return;
     }
     await copy();
   }
 
   async function copy() {
-    await navigator.clipboard.writeText(url());
+    try {
+      await navigator.clipboard.writeText(url());
+    } catch {
+      window.prompt("Copie o link:", url());
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   }

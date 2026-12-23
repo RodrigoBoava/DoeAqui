@@ -67,7 +67,7 @@ async function CampaignContent({ params }: { params: Promise<{ slug: string }> }
           )}
         </nav>
 
-        <div className="mt-4 grid gap-8 lg:grid-cols-[1fr_380px]">
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
           <article className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               {c.category && <Badge tone="trust">{c.category.name}</Badge>}
@@ -223,12 +223,15 @@ async function CampaignContent({ params }: { params: Promise<{ slug: string }> }
 
       {/* Botão fixo de doação no celular */}
       {accepting && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 p-3 backdrop-blur lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
           <ButtonLink href={`/campanhas/${c.slug}/doar`} variant="accent" className="w-full" size="lg">
             <HeartHandshake aria-hidden /> Doar agora
           </ButtonLink>
         </div>
       )}
+
+      {/* Espaço para o rodapé não ficar escondido atrás do botão fixo. */}
+      {accepting && <style>{"@media (max-width: 1023px) { body { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); } }"}</style>}
 
       <Suspense fallback={null}>
         <Related categoryId={c.categoryId} excludeId={c.id} />

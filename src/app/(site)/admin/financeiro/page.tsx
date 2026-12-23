@@ -78,7 +78,7 @@ async function Content() {
               {receiptLinks[i] && <a href={receiptLinks[i]!} target="_blank" rel="noopener noreferrer" className="text-hope underline">Abrir comprovante</a>}
               <form action={reviewExpenseAction} className="mt-3 flex flex-wrap items-end gap-2">
                 <input type="hidden" name="expense_id" value={e.id as string} />
-                <Field id={`note-${e.id}`} label="Observação" className="min-w-60 flex-1"><Input id={`note-${e.id}`} name="note" /></Field>
+                <Field id={`note-${e.id}`} label="Observação" className="min-w-full flex-1 sm:min-w-60"><Input id={`note-${e.id}`} name="note" /></Field>
                 <Button type="submit" name="decision" value="approved" size="sm">Aprovar</Button>
                 <Button type="submit" name="decision" value="rejected" size="sm" variant="outline">Reprovar</Button>
               </form>
@@ -140,7 +140,7 @@ async function Content() {
 
       <section>
         <h2 className="text-lg font-bold">Últimas transações no gateway</h2>
-        <Card className="mt-3 overflow-x-auto">
+        <Card className="mt-3 overflow-x-auto" role="region" aria-label="Últimas transações no gateway" tabIndex={0}>
           <table className="w-full min-w-[640px] text-sm">
             <thead className="text-left text-xs uppercase text-muted"><tr><th className="p-3">Doação</th><th className="p-3">Gateway</th><th className="p-3">Valor</th><th className="p-3">Taxa</th><th className="p-3">Estornado</th><th className="p-3">Status</th></tr></thead>
             <tbody className="divide-y divide-line">

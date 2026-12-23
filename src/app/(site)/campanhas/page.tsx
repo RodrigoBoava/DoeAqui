@@ -138,7 +138,7 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
                         href={causeHref(active ? activeCause.slug : c.slug)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "inline-flex whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+                          "inline-flex min-h-9 items-center whitespace-nowrap rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors",
                           active ? "border-hope bg-hope-50 text-hope-700" : "border-line bg-white text-muted hover:border-hope/40 hover:text-hope-700",
                         )}
                       >
@@ -230,7 +230,7 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
                 defaultChecked={(filters.status === "completed" ? "concluidas" : "") === o.v}
                 className="peer sr-only"
               />
-              <span className="inline-block rounded-full border border-line px-3 py-1 font-medium text-muted peer-checked:border-hope peer-checked:bg-hope-50 peer-checked:text-hope-700 peer-focus-visible:ring-2 peer-focus-visible:ring-hope">
+              <span className="inline-flex min-h-10 items-center rounded-full border border-line px-4 py-1 font-medium text-muted peer-checked:border-hope peer-checked:bg-hope-50 peer-checked:text-hope-700 peer-focus-visible:ring-2 peer-focus-visible:ring-hope">
                 {o.label}
               </span>
             </label>
@@ -285,7 +285,7 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
                 href={pageHref(p)}
                 aria-current={p === filters.page ? "page" : undefined}
                 className={cn(
-                  "flex size-10 items-center justify-center rounded-full text-sm font-semibold",
+                  "flex size-11 items-center justify-center rounded-full text-sm font-semibold",
                   p === filters.page ? "bg-trust text-white" : "bg-white text-trust hover:bg-trust-50",
                 )}
               >

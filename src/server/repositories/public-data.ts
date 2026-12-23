@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { getPublicClient } from "@/lib/supabase/server";
 import { publicEnv } from "@/lib/env";
 import { DEFAULT_DONATION_SETTINGS, type DonationSettings } from "@/validation/donation";
@@ -151,8 +152,8 @@ export async function listPublicCampaigns(filters: CampaignFilters = {}) {
     .in("status", filters.status ? [filters.status] : ["published"]);
 
   if (filters.q) {
-    // Busca textual (índice GIN em português)
-    query = query.textSearch("title", filters.q, { config: "portuguese", type: "websearch" });
+    // Título, resumo e cidade (coluna gerada com índice GIN em português, migration 0009).
+    query = query.textSearch("search_vector", filters.q, { config: "portuguese", type: "websearch" });
   }
   if (filters.state) query = query.eq("state", filters.state);
   if (filters.category) {
@@ -273,7 +274,8 @@ export interface CampaignDetail extends CampaignCard {
   donors: { name: string | null; message: string | null; paidAt: string }[];
 }
 
-export async function getPublicCampaign(slug: string): Promise<CampaignDetail | null> {
+/** Memorizado por requisição: metadados e página usam a mesma leitura. */
+export const getPublicCampaign = cache(async (slug: string): Promise<CampaignDetail | null> => {
   const db = getPublicClient();
   if (!db) return null;
 
@@ -371,7 +373,7 @@ export async function getPublicCampaign(slug: string): Promise<CampaignDetail | 
       paidAt: String(d.paid_at),
     })),
   };
-}
+});
 
 export async function listRelatedCampaigns(categoryId: string, excludeId: string) {
   const db = getPublicClient();

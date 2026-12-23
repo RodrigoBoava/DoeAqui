@@ -27,7 +27,7 @@ async function List() {
   const db = (await getServerClient())!;
   const { data } = await db.from("audit_logs").select("id, action, entity_type, entity_id, actor_user_id, metadata, created_at").order("created_at", { ascending: false }).limit(300);
   return (
-    <Card className="mt-6 overflow-x-auto">
+    <Card className="mt-6 overflow-x-auto" role="region" aria-label="Registros de auditoria" tabIndex={0}>
       <table className="w-full min-w-[720px] text-sm">
         <thead className="text-left text-xs uppercase text-muted"><tr><th className="p-3">Quando</th><th className="p-3">Ação</th><th className="p-3">Entidade</th><th className="p-3">Por</th><th className="p-3">Detalhes</th></tr></thead>
         <tbody className="divide-y divide-line">

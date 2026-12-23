@@ -3,7 +3,7 @@ import "server-only";
 /**
  * Logger estruturado mínimo. Nunca passe CPF, e-mail, documentos, dados bancários
  * ou payloads de gateway — apenas IDs internos e códigos de evento.
- * Em produção, conecte a um serviço de monitoramento (ver docs/SEGURANCA-OPERACIONAL.md).
+ * Em produção, conecte a um serviço de monitoramento (ver SECURITY.md).
  */
 type Level = "info" | "warn" | "error";
 

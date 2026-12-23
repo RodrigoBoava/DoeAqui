@@ -15,8 +15,8 @@ export function DashboardShell({
   return (
     <div className="bg-offwhite">
       <Container className="py-8 sm:py-12">
-        <div className="grid gap-8 lg:grid-cols-[232px_1fr]">
-          <aside className="lg:sticky lg:top-24 lg:self-start">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-8">
+          <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-[var(--radius-card)] border border-line bg-white p-3 shadow-[var(--shadow-card)]">
               <p className="flex items-center gap-2 px-2 pt-1 text-xs font-semibold uppercase tracking-wide text-muted">
                 <LogoSymbol className="size-5" />
@@ -75,6 +75,6 @@ export function StatusBadge({ status }: { status: string }) {
           ? "bg-warmth-100 text-graphite border-warmth/40"
           : "bg-offwhite text-muted border-line";
   return (
-    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${tone}`}>{statusLabel(status)}</span>
+    <span className={`inline-flex shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold ${tone}`}>{statusLabel(status)}</span>
   );
 }
