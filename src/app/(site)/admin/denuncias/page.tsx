@@ -31,7 +31,7 @@ async function List() {
   const db = (await getServerClient())!;
   const { data } = await db
     .from("complaints")
-    .select("id, reason, description, status, created_at, resolution_note, campaign:campaigns(id, title)")
+    .select("id, reason, description, reporter_email, status, created_at, resolution_note, campaign:campaigns(id, title)")
     .order("created_at", { ascending: false })
     .limit(200);
   return (
@@ -46,6 +46,7 @@ async function List() {
               <StatusBadge status={c.status as string} />
             </div>
             <p className="mt-2 whitespace-pre-line">{c.description as string}</p>
+            {c.reporter_email && <p className="mt-1 text-muted [overflow-wrap:anywhere]">Retorno para: {c.reporter_email as string}</p>}
             <form action={updateComplaintAction} className="mt-3 flex flex-wrap items-end gap-2">
               <input type="hidden" name="complaint_id" value={c.id as string} />
               <label className="sr-only" htmlFor={`st-${c.id}`}>Status</label>

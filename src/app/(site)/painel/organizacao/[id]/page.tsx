@@ -109,6 +109,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               instagram: social.instagram ?? "",
             }}
           />
+          {status === "approved" && (
+            <Notice tone="warning">Alterar o nome público envia seu cadastro para uma nova análise e pausa novas doações até a aprovação.</Notice>
+          )}
           <Button type="submit" variant="outline" disabled={status === "suspended"}>Salvar dados públicos</Button>
         </form>
       </Card>
@@ -126,7 +129,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               </>
             )}
             <Field id="responsible_name" label={isPerson ? "Seu nome completo" : "Nome do responsável"}><Input id="responsible_name" name="responsible_name" defaultValue={(p.responsible_name as string) ?? ""} /></Field>
-            <Field id="responsible_cpf" label={isPerson ? "Seu CPF" : "CPF do responsável"} required={isProtector} hint={p.responsible_cpf ? `Atual: ${maskCpf(p.responsible_cpf as string)} (digite novamente para manter)` : undefined}>
+            <Field id="responsible_cpf" label={isPerson ? "Seu CPF" : "CPF do responsável"} required={isProtector} hint={p.responsible_cpf ? `Atual: ${maskCpf(p.responsible_cpf as string)} (deixe em branco para manter)` : undefined}>
               <Input id="responsible_cpf" name="responsible_cpf" inputMode="numeric" autoComplete="off" />
             </Field>
             <Field id="contact_email" label="E-mail de contato"><Input id="contact_email" name="contact_email" type="email" defaultValue={(p.contact_email as string) ?? ""} /></Field>
@@ -154,7 +157,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             </label>
           )}
           {status === "approved" && (
-            <Notice tone="warning">Alterar CPF, CNPJ ou dados bancários envia seu cadastro para uma nova análise.</Notice>
+            <Notice tone="warning">Alterar CPF, CNPJ ou dados bancários envia seu cadastro para uma nova análise e pausa novas doações até a aprovação.</Notice>
           )}
           <Button type="submit" variant="outline" disabled={!editable && status !== "approved"}>Salvar dados privados</Button>
         </form>

@@ -38,7 +38,6 @@ Itens que **dependem de você, de advogado, de contador ou do gateway**. O softw
 | # | Pendência |
 |---|---|
 | O1 | Criar projeto Supabase de produção (região São Paulo), ativar PITR e backups |
-| O2 | Rate limit compartilhado (Upstash Redis/tabela) antes de tráfego real |
 | O3 | Criptografar dados bancários com Supabase Vault |
 | O4 | Uploads acima de 4 MB: URLs assinadas de upload direto ao Storage |
 | O5 | Monitoramento de erros e alertas financeiros |

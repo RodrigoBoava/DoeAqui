@@ -154,7 +154,7 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
 
       {/* Formulário GET: filtros ficam na URL (compartilhável) e funcionam sem JavaScript. */}
       <Form action="/campanhas" className="mt-5 rounded-2xl border border-line bg-white p-4 sm:p-5" role="search" aria-label="Filtrar campanhas">
-        <div className="grid gap-3 md:grid-cols-[2fr_1.3fr_1fr_1fr_auto]">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-[1.6fr_1.3fr_1.1fr_1.2fr_auto]">
           <div>
             <label htmlFor="q" className="sr-only">
               Buscar
@@ -212,7 +212,7 @@ async function Results({ searchParams }: { searchParams: Promise<SP> }) {
               <option value="encerrando">Encerrando em breve</option>
             </Select>
           </div>
-          <Button type="submit" className="w-full md:w-auto">
+          <Button type="submit" className="w-full lg:w-auto">
             Filtrar
           </Button>
         </div>

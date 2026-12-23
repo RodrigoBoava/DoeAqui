@@ -59,6 +59,7 @@ const STATUS_LABELS: Record<string, string> = {
   investigating: "Em apuração",
   resolved: "Resolvida",
   dismissed: "Arquivada",
+  in_progress: "Em andamento",
 };
 
 export function statusLabel(status: string): string {

@@ -41,10 +41,13 @@ export async function submitComplaintAction(_prev: PublicFormState, formData: Fo
     campaignId = (data?.id as string | undefined) ?? null;
   }
 
+  // Endereço não localizado (digitado errado ou campanha já fora do ar): a equipe ainda precisa saber qual era.
+  const unmatched = parsed.data.campaignSlug && !campaignId ? `[Campanha informada: ${parsed.data.campaignSlug}]\n` : "";
+
   const { error } = await db.from("complaints").insert({
     campaign_id: campaignId,
     reason: parsed.data.reason,
-    description: parsed.data.description,
+    description: (unmatched + parsed.data.description).slice(0, 5000),
     reporter_email: parsed.data.email || null,
   });
   if (error) return failure(formData, "Não foi possível registrar a denúncia. Tente novamente.");

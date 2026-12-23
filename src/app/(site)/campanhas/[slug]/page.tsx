@@ -48,7 +48,7 @@ async function CampaignContent({ params }: { params: Promise<{ slug: string }> }
   if (!c) notFound();
 
   const pct = progressPercent(c.stats.netRaisedCents, c.goalCents);
-  const accepting = c.status === "published";
+  const accepting = c.acceptingDonations;
 
   return (
     <>
@@ -124,12 +124,15 @@ async function CampaignContent({ params }: { params: Promise<{ slug: string }> }
                           {EXPENSE_CATEGORY_LABELS[e.category]} · {e.supplier} · {formatDate(e.date)}
                         </p>
                         {e.hasPublicReceipt && (
-                          <Link
+                          // <a>, e não <Link>: o pré-carregamento geraria uma URL assinada por comprovante na tela.
+                          <a
                             href={`/comprovantes/despesa/${e.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="mt-1 inline-flex items-center gap-1 font-semibold text-hope hover:underline"
                           >
                             <ReceiptText className="size-3.5" aria-hidden /> Ver comprovante
-                          </Link>
+                          </a>
                         )}
                       </div>
                       <p className="shrink-0 font-semibold">{formatBRL(e.amountCents)}</p>
@@ -307,7 +310,7 @@ function DonationBox({ campaign: c, pct, accepting }: { campaign: CampaignDetail
         </ButtonLink>
       ) : (
         <Notice tone="info" className="mt-6">
-          {c.status === "completed" ? "Esta campanha foi concluída." : "Esta campanha não está recebendo doações no momento."}
+          {closedMessage(c)}
         </Notice>
       )}
       <p className="mt-4 flex items-start gap-2 text-xs text-muted">
@@ -316,6 +319,15 @@ function DonationBox({ campaign: c, pct, accepting }: { campaign: CampaignDetail
       </p>
     </Card>
   );
+}
+
+function closedMessage(c: CampaignDetail): string {
+  if (c.status === "completed") return "Esta campanha foi concluída.";
+  if (c.status === "published" && !c.organization) {
+    return "As doações estão pausadas enquanto a equipe confere o cadastro do responsável.";
+  }
+  if (c.status === "published") return "O prazo desta campanha terminou.";
+  return "Esta campanha não está recebendo doações no momento.";
 }
 
 function OrganizationBox({ campaign: c }: { campaign: CampaignDetail }) {

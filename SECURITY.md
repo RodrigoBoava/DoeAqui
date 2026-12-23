@@ -20,7 +20,8 @@ Envie para o e-mail de segurança da equipe (a definir em `src/config/brand.ts` 
 | SQL injection | Somente consultas parametrizadas (supabase-js/PostgREST); funções com `search_path = ''` |
 | XSS | React escapa por padrão; nenhum `dangerouslySetInnerHTML`; textos longos renderizados como texto |
 | CSRF | Server Actions do Next verificam `Origin`; cookies de sessão `SameSite=Lax` (Supabase SSR) |
-| Rate limiting | `src/server/security/rate-limit.ts` (login, cadastro, doação, denúncia, MFA). **Por instância**; ver pendências |
+| Rate limiting | `src/server/security/rate-limit.ts` (login, cadastro, doação, denúncia, MFA): memória + banco, compartilhado entre servidores |
+| Avisos pela URL | `?ok=`/`?erro=` só aparecem se assinados pelo servidor (`src/server/flash.ts`) |
 | Sessão | `proxy.ts` renova a sessão; `getUser()` valida o token no servidor do Supabase |
 | Webhooks | Token/assinatura verificados em tempo constante; reconsulta ao gateway; idempotência por `(provider, event_id)` |
 | Confirmação de pagamento | Somente `service_role` executa `apply_payment_update`; status não muda por `UPDATE` direto nem pelo próprio service_role |
@@ -37,7 +38,6 @@ Envie para o e-mail de segurança da equipe (a definir em `src/config/brand.ts` 
 
 - [ ] Ativar backups diários + PITR no Supabase (plano Pro).
 - [ ] Conectar monitoramento de erros (Sentry ou similar) ao `logger`.
-- [ ] Trocar o rate limit em memória por armazenamento compartilhado (Upstash Redis ou tabela no Postgres).
 - [ ] Criptografar `organization_private_details.bank_account` com Supabase Vault.
 - [ ] Restringir scripts na CSP com nonce no `proxy.ts`.
 - [ ] Restringir o webhook do Asaas aos IPs oficiais (firewall da Vercel).

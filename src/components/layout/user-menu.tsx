@@ -27,7 +27,7 @@ export async function UserMenu() {
       >
         <UserRound className="size-4" aria-hidden />
         {/* Só o ícone onde o espaço é curto: celular e notebook estreito (menu completo + botões). */}
-        <span className="sr-only sm:not-sr-only lg:sr-only xl:not-sr-only">Minha conta</span>
+        <span className={`whitespace-nowrap sr-only sm:not-sr-only lg:sr-only ${isStaff(user) ? "2xl:not-sr-only" : "xl:not-sr-only"}`}>Minha conta</span>
       </Link>
     </div>
   );

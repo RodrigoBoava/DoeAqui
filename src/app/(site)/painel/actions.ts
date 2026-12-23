@@ -2,12 +2,11 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isValidCnpj, isValidCpf, onlyDigits } from "@/lib/documents";
 import { parseBRLToCents } from "@/lib/money";
 import { getServerClient } from "@/lib/supabase/server";
-import { BR_STATES, slugify } from "@/lib/utils";
+import { BR_STATES, slugify, toDateInput } from "@/lib/utils";
 import { back, dbErrorMessage, str, validateUpload } from "@/server/action-utils";
 import { requireUser } from "@/server/auth";
 
@@ -23,6 +22,9 @@ async function db() {
 }
 
 const uuid = z.string().uuid();
+
+/** O RLS ignora em silêncio a linha que o usuário não pode alterar: sem conferir, a tela diria "salvo". */
+const NOT_ALLOWED = "Nada foi salvo: seu usuário não pode alterar este cadastro.";
 
 // ---------------------------------------------------------------------------
 // Organização
@@ -60,7 +62,7 @@ export async function createOrganizationAction(formData: FormData) {
     .select("id")
     .single();
   if (error || !data) back("/painel/organizacao/nova", "erro", dbErrorMessage(error));
-  redirect(`/painel/organizacao/${data.id}?ok=${encodeURIComponent("Cadastro iniciado. Complete os dados e envie os documentos.")}`);
+  back(`/painel/organizacao/${data.id}`, "ok", "Cadastro iniciado. Complete os dados e envie os documentos.");
 }
 
 export async function updateOrganizationAction(formData: FormData) {
@@ -69,7 +71,7 @@ export async function updateOrganizationAction(formData: FormData) {
   await requireUser(path);
   const parsed = orgSchema.omit({ type: true }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) back(path, "erro", parsed.error.issues[0]!.message);
-  const { error } = await (await db())
+  const { error, count } = await (await db())
     .from("organizations")
     .update({
       public_name: parsed.data.public_name,
@@ -78,9 +80,10 @@ export async function updateOrganizationAction(formData: FormData) {
       description: parsed.data.description || null,
       website: parsed.data.website || null,
       social_links: parsed.data.instagram ? { instagram: parsed.data.instagram } : {},
-    })
+    }, { count: "exact" })
     .eq("id", id);
   if (error) back(path, "erro", dbErrorMessage(error));
+  if (count === 0) back(path, "erro", NOT_ALLOWED);
   revalidatePath(path);
   back(path, "ok", "Dados públicos atualizados.");
 }
@@ -113,7 +116,7 @@ export async function updatePrivateDetailsAction(formData: FormData) {
   if (!parsed.success) back(path, "erro", parsed.error.issues[0]!.message);
   const p = parsed.data;
 
-  const { error } = await (await db())
+  const { error, count } = await (await db())
     .from("organization_private_details")
     .update({
       legal_name: p.legal_name || null,
@@ -127,9 +130,10 @@ export async function updatePrivateDetailsAction(formData: FormData) {
       bank_account: { bank: p.bank_name, agency: p.bank_agency, account: p.bank_account, pix_key: p.pix_key },
       activity_references: p.activity_references || null,
       independent_declaration_accepted_at: formData.get("independent_declaration") === "on" ? new Date().toISOString() : null,
-    })
+    }, { count: "exact" })
     .eq("organization_id", id);
   if (error) back(path, "erro", dbErrorMessage(error));
+  if (count === 0) back(path, "erro", NOT_ALLOWED);
   revalidatePath(path);
   back(path, "ok", "Dados privados salvos. Eles não são exibidos publicamente.");
 }
@@ -232,7 +236,7 @@ export async function createCampaignAction(formData: FormData) {
     .select("id")
     .single();
   if (error || !data) back(path, "erro", dbErrorMessage(error));
-  redirect(`/painel/campanhas/${data.id}?ok=${encodeURIComponent("Rascunho criado. Adicione fotos e o orçamento.")}`);
+  back(`/painel/campanhas/${data.id}`, "ok", "Rascunho criado. Adicione fotos e o orçamento.");
 }
 
 export async function updateCampaignAction(formData: FormData) {
@@ -305,8 +309,9 @@ export async function removeBudgetItemAction(formData: FormData) {
   const itemId = uuid.parse(str(formData, "item_id"));
   const path = `/painel/campanhas/${id}`;
   await requireUser(path);
-  const { error } = await (await db()).from("campaign_expense_budgets").delete().eq("id", itemId).eq("campaign_id", id);
+  const { error, count } = await (await db()).from("campaign_expense_budgets").delete({ count: "exact" }).eq("id", itemId).eq("campaign_id", id);
   if (error) back(path, "erro", dbErrorMessage(error));
+  if (count === 0) back(path, "erro", "O item não foi removido: o orçamento só muda em rascunho.");
   revalidatePath(path);
   back(path, "ok", "Item removido.");
 }
@@ -354,6 +359,7 @@ export async function createExpenseAction(formData: FormData) {
       expense_date: str(formData, "expense_date"),
     });
   if (!parsed.success || !amount) back(path, "erro", "Preencha todos os campos da despesa.");
+  if (parsed.data.expense_date > toDateInput(new Date().toISOString())) back(path, "erro", "A data da despesa não pode ser futura.");
   const upload = await validateUpload(formData.get("file"), "documents");
   if (!upload.ok) back(path, "erro", `Comprovante: ${upload.error}`);
 

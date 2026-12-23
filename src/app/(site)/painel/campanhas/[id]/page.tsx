@@ -49,12 +49,13 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   await requireUser(`/painel/campanhas/${id}`);
   const db = (await getServerClient())!;
 
-  const [{ data: c }, { data: media }, { data: budget }, { data: ledger }, { data: expenses }, { data: payouts }, { data: history }, categories] =
+  const [{ data: c }, { data: media }, { data: budget }, { data: totals }, { data: expenses }, { data: payouts }, { data: history }, categories] =
     await Promise.all([
       db.from("campaigns").select("*").eq("id", id).maybeSingle(),
       db.from("campaign_media").select("id, storage_path, alt_text, is_cover").eq("campaign_id", id).order("sort_order"),
       db.from("campaign_expense_budgets").select("id, category, description, planned_amount_cents").eq("campaign_id", id).order("created_at"),
-      db.from("financial_ledger").select("entry_type, amount_cents, status").eq("campaign_id", id).eq("status", "confirmed"),
+      // Somado no banco: a API devolve no máximo 1.000 linhas, e o saldo ficaria errado em campanhas grandes.
+      db.rpc("get_campaign_public_stats", { p_campaign_ids: [id] }),
       db.from("expenses").select("id, description, amount_cents, status, expense_date").eq("campaign_id", id).order("created_at", { ascending: false }),
       db.from("beneficiary_payouts").select("id, amount_cents, status, purpose, requested_at, decision_note").eq("campaign_id", id).order("requested_at", { ascending: false }),
       db.from("campaign_status_history").select("from_status, to_status, reason, created_at").eq("campaign_id", id).order("created_at", { ascending: false }),
@@ -65,8 +66,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const status = c.status as string;
   const isDraft = status === "draft";
   const isLive = ["published", "paused", "completed"].includes(status);
-  const balance = (ledger ?? []).reduce((s, l) => s + Number(l.amount_cents), 0);
-  const raised = (ledger ?? []).filter((l) => l.entry_type === "donation").reduce((s, l) => s + Number(l.amount_cents), 0);
+  const stats = ((totals ?? []) as { raised_cents: number; balance_cents: number }[])[0];
+  const balance = Number(stats?.balance_cents ?? 0);
+  const raised = Number(stats?.raised_cents ?? 0);
   const lastReason = ((history ?? []) as { reason: string | null; to_status: string }[]).find((h) => h.reason);
 
   return (

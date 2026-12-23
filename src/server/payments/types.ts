@@ -118,3 +118,11 @@ export class FeatureDisabledError extends Error {
     this.name = "FeatureDisabledError";
   }
 }
+
+/**
+ * O gateway recusou o estorno com certeza (resposta 4xx)? Qualquer outra falha é ambígua:
+ * liberar o valor nesses casos permitiria estornar duas vezes a mesma doação.
+ */
+export function refundWasRefused(error: unknown): boolean {
+  return error instanceof PaymentProviderError && !error.retryable && (error.httpStatus ?? 0) >= 400;
+}

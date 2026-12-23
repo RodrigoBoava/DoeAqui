@@ -12,6 +12,10 @@ import type { ProviderId } from "@/server/payments/types";
  * Consulta no gateway as transações em aberto e aplica o status real.
  * Cobre webhooks perdidos e eventos que falharam. Idempotente.
  */
+const CONCURRENCY = 5;
+/** Para antes do limite da função; o restante fica para a próxima execução. */
+const TIME_BUDGET_MS = 40_000;
+
 export async function GET(request: Request) {
   const secret = getServerEnv().CRON_SECRET;
   const auth = request.headers.get("authorization") ?? "";
@@ -46,23 +50,36 @@ export async function GET(request: Request) {
 
   let applied = 0;
   let failed = 0;
-  for (const tx of transactions) {
+  let checked = 0;
+  const deadline = Date.now() + TIME_BUDGET_MS;
+  const check = async (tx: (typeof transactions)[number]) => {
     try {
       const provider = getPaymentProvider(tx.provider as ProviderId);
       const snapshot = await provider.getPayment(tx.external_id as string);
       if (snapshot.amountCents !== Number(tx.amount_cents)) {
         logger.error("reconcile.amount_mismatch", { transactionId: tx.id });
         failed++;
-        continue;
+        return;
       }
       const result = await repo.applyPaymentUpdate(tx.id as string, snapshot);
       if (result.applied) applied++;
+      else if (result.reason === "transition_not_allowed") {
+        logger.error("reconcile.transition_rejected", { transactionId: tx.id, status: snapshot.status });
+        failed++;
+      }
     } catch {
       failed++;
       logger.warn("reconcile.transaction_failed", { transactionId: tx.id });
     }
+  };
+  // Em lotes: 250 consultas em série (até 15 s cada) passariam do tempo máximo da função.
+  for (let i = 0; i < transactions.length && Date.now() < deadline; i += CONCURRENCY) {
+    const batch = transactions.slice(i, i + CONCURRENCY);
+    await Promise.all(batch.map(check));
+    checked += batch.length;
   }
 
-  logger.info("reconcile.done", { checked: transactions.length, applied, failed });
-  return NextResponse.json({ checked: transactions.length, applied, failed });
+  const remaining = transactions.length - checked;
+  logger.info("reconcile.done", { checked, applied, failed, remaining });
+  return NextResponse.json({ checked, applied, failed, remaining });
 }

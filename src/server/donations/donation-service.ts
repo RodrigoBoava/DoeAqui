@@ -14,6 +14,8 @@ export interface CampaignForDonation {
   title: string;
   status: string;
   endsAt: string | null;
+  /** Cadastro do responsável com verificação válida. */
+  beneficiaryApproved: boolean;
 }
 
 export interface ExistingDonation {
@@ -125,6 +127,9 @@ export async function createDonation(
   }
   if (campaign.endsAt && new Date(campaign.endsAt) < new Date()) {
     return { ok: false, error: "Esta campanha já foi encerrada." };
+  }
+  if (!campaign.beneficiaryApproved) {
+    return { ok: false, error: "As doações desta campanha estão pausadas enquanto a equipe confere o cadastro do responsável." };
   }
 
   const donationId = await deps.repo.insertDonation({

@@ -6,6 +6,7 @@ import { publicEnv } from "@/lib/env";
 import { safeInternalPath } from "@/lib/url";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { getServerClient } from "@/lib/supabase/server";
+import { flashQuery } from "@/server/flash";
 import { logger } from "@/server/logger";
 import { rateLimit } from "@/server/security/rate-limit";
 
@@ -132,7 +133,7 @@ export async function updatePasswordAction(_prev: FormState, formData: FormData)
   if (formData.get("password") !== formData.get("confirm")) return { error: "As senhas não coincidem." };
   const { error } = await db.auth.updateUser({ password: password.data });
   if (error) return { error: "Link expirado. Solicite uma nova redefinição." };
-  redirect("/minha-conta?senha=alterada");
+  redirect(`/minha-conta?${flashQuery("ok", "Senha alterada.")}`);
 }
 
 export async function signOutAction() {

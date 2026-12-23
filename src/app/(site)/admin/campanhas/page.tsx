@@ -24,13 +24,13 @@ export default function CampaignsAdminPage() {
 async function List() {
   await requireStaff("/admin/campanhas");
   const db = (await getServerClient())!;
-  const { data } = await db
-    .from("campaigns")
-    .select("id, title, status, goal_amount_cents, updated_at, organization:organizations(public_name)")
-    .neq("status", "draft")
-    .order("updated_at", { ascending: true })
-    .limit(300);
-  const rows = data ?? [];
+  // A fila tem consulta própria: com uma lista única limitada, os pedidos novos sumiam a partir de 300 campanhas.
+  const list = () => db.from("campaigns").select("id, title, status, goal_amount_cents, updated_at, organization:organizations(public_name)");
+  const [{ data: queue }, { data: others }] = await Promise.all([
+    list().in("status", ["submitted", "under_review", "approved"]).order("updated_at", { ascending: true }).limit(200),
+    list().in("status", ["published", "paused", "suspended", "completed", "rejected", "cancelled"]).order("updated_at", { ascending: false }).limit(300),
+  ]);
+  const rows = [...(queue ?? []), ...(others ?? [])];
   const order = ["submitted", "under_review", "approved", "published", "paused", "suspended", "completed", "rejected", "cancelled"];
   rows.sort((a, b) => order.indexOf(a.status as string) - order.indexOf(b.status as string));
   return (

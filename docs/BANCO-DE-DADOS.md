@@ -14,6 +14,8 @@ Migrations em `supabase/migrations` (aplicar em ordem). Todas as tabelas usam PK
 | `0006_storage` | Buckets e políticas de Storage |
 | `0007_grants_and_seed` | Privilégios mínimos (por coluna), papéis, categorias, configurações |
 | `0008_pessoa_fisica_e_causas` | Tipo de beneficiário `pessoa_fisica` (CPF + declaração + documentos) e causas ativas: Animais (Cachorros, Gatos…), Saúde e doenças, Crianças, Emergências, Famílias, Educação, Idosos, Situação de rua, Meio ambiente, Sonhos e projetos, Outras |
+| `0009_correcoes_auditoria` | Busca com índice, troca de dados bancários exige nova análise, estorno recusado |
+| `0010_auditoria_repasses_e_verificacao` | Doação e aprovação de repasse exigem verificação válida, `cancel_payout`, troca de nome público exige nova análise, comprovante preso à campanha, auditoria de configurações, limite de tentativas compartilhado, índices |
 
 ## Tabelas
 
@@ -59,6 +61,8 @@ Migrations em `supabase/migrations` (aplicar em ordem). Todas as tabelas usam PK
 | `apply_payment_update(tx, status, taxa, líquido, raw, estornado)` | **somente service_role** |
 | `request_refund`, `reverse_ledger_entry`, `create_ledger_adjustment` | finance + MFA |
 | `review_expense`, `review_payout`, `mark_payout_paid` | finance + MFA, aprovador ≠ solicitante |
+| `cancel_payout(repasse, motivo)` | finance + MFA, só repasse aprovado e não pago |
+| `consume_rate_limit(chave, limite, janela)` | **somente service_role** |
 | `request_payout(campanha, valor, finalidade)` | gestor da organização |
 | `get_campaign_public_stats`, `get_campaign_public_donors`, `get_platform_impact` | qualquer pessoa |
 | `get_admin_dashboard()` | equipe + MFA |

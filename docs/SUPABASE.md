@@ -9,7 +9,7 @@
 supabase link --project-ref <ref>
 supabase db push            # aplica supabase/migrations
 ```
-Ou cole os arquivos 0001 → 0008 no SQL Editor, em ordem. **Não** aplique `supabase/tests/*` em produção.
+Ou cole os arquivos 0001 → 0010 no SQL Editor, em ordem. **Não** aplique `supabase/tests/*` em produção.
 
 ## Auth
 - **URL Configuration:** Site URL = domínio de produção; Redirect URLs = `https://SEU-DOMINIO/auth/callback`.

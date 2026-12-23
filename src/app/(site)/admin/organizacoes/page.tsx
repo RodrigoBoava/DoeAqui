@@ -25,19 +25,16 @@ export default function OrgsAdminPage() {
 async function List() {
   await requireStaff("/admin/organizacoes");
   const db = (await getServerClient())!;
-  const { data } = await db
-    .from("organizations")
-    .select("id, public_name, type, city, state, verification_status, updated_at")
-    .neq("verification_status", "draft")
-    .order("updated_at", { ascending: true })
-    .limit(200);
-  const rows = (data ?? []) as OrgRow[];
-  const queue = rows.filter((o) => ["submitted", "under_review"].includes(o.verification_status as string));
-  const others = rows.filter((o) => !["submitted", "under_review"].includes(o.verification_status as string));
+  // Consultas separadas: com uma lista única limitada, os pedidos novos sumiam da fila a partir de 200 cadastros.
+  const list = () => db.from("organizations").select("id, public_name, type, city, state, verification_status, updated_at");
+  const [{ data: queue }, { data: others }] = await Promise.all([
+    list().in("verification_status", ["submitted", "under_review"]).order("updated_at", { ascending: true }).limit(200),
+    list().in("verification_status", ["approved", "rejected", "suspended", "expired", "needs_revalidation"]).order("updated_at", { ascending: false }).limit(200),
+  ]);
   return (
     <>
-      <OrgTable items={queue} title="Fila de análise" />
-      <OrgTable items={others} title="Demais" />
+      <OrgTable items={queue ?? []} title="Fila de análise" />
+      <OrgTable items={others ?? []} title="Demais" />
     </>
   );
 }

@@ -37,7 +37,7 @@ const statusSchema = z.object({ donationId: z.string().uuid(), idempotencyKey: z
 export async function getDonationStatusAction(input: z.input<typeof statusSchema>) {
   const parsed = statusSchema.safeParse(input);
   if (!parsed.success) return { status: null };
-  if (!(await rateLimit("donation-status", 120, 10 * 60 * 1000))) return { status: null };
+  if (!(await rateLimit("donation-status", 150, 10 * 60 * 1000, { shared: false }))) return { status: null };
   const { data } = await getAdminClient()
     .from("donations")
     .select("status")

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Notice } from "@/components/ui/primitives";
 import { SignInForm } from "../auth-forms";
 import { readNext } from "../next-param";
 
@@ -27,5 +28,15 @@ export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
 }
 
 async function Form({ searchParams }: { searchParams: PageProps<"/entrar">["searchParams"] }) {
-  return <SignInForm next={await readNext(searchParams)} />;
+  const invalidLink = (await searchParams).erro === "link";
+  return (
+    <>
+      {invalidLink && (
+        <Notice tone="warning" className="mb-4">
+          O link do e-mail expirou, já foi usado ou foi aberto em outro navegador. Se você estava confirmando o cadastro, tente entrar; para trocar a senha, peça um novo link.
+        </Notice>
+      )}
+      <SignInForm next={await readNext(searchParams)} />
+    </>
+  );
 }

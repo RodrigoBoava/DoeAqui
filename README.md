@@ -68,7 +68,7 @@ Ao entrar em `/admin`, você será levado a configurar o MFA (obrigatório para 
 | `npm run test:db` | Testes de banco: RLS, isolamento, integridade financeira (requer Postgres) |
 | `npm run test:e2e` | Playwright: site público, acessibilidade, responsividade |
 | `npm run test:e2e:full` | Fluxo completo de doação (requer Supabase local) |
-| `npm run check` | Tudo acima + build |
+| `npm run check` | Tipos, lint, testes unitários e de banco, build (não inclui o E2E) |
 
 ## Estrutura
 

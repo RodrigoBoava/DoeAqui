@@ -16,11 +16,18 @@ export class SupabaseDonationRepository implements DonationRepository {
   async getCampaign(campaignId: string) {
     const { data } = await this.db
       .from("campaigns")
-      .select("id, title, status, ends_at")
+      .select("id, title, status, ends_at, organization:organizations(verification_status)")
       .eq("id", campaignId)
       .maybeSingle();
     if (!data) return null;
-    return { id: data.id as string, title: data.title as string, status: data.status as string, endsAt: data.ends_at as string | null };
+    const org = data.organization as unknown as { verification_status: string } | null;
+    return {
+      id: data.id as string,
+      title: data.title as string,
+      status: data.status as string,
+      endsAt: data.ends_at as string | null,
+      beneficiaryApproved: org?.verification_status === "approved",
+    };
   }
 
   async findByIdempotencyKey(key: string): Promise<ExistingDonation | null> {

@@ -11,7 +11,7 @@ A aplicação usa Server Actions para formulários. As rotas HTTP públicas são
 | 200 `{outcome: "processed"}` | Evento aplicado |
 | 200 `{outcome: "duplicate"}` | Evento já processado (idempotência) |
 | 200 `ignored_*` | Evento sem pagamento ou de pagamento desconhecido |
-| 200 `failed` + `detail` | Divergência de valor/referência (vai para conciliação manual, sem reenvio) |
+| 200 `failed` | Divergência de valor/referência ou status que o banco não aceita, ex.: contestação ganha (aparece em `/admin/financeiro`, sem reenvio) |
 | 400 | Payload inválido |
 | 401 | Token/assinatura inválidos (nada é registrado) |
 | 404 | Provedor desconhecido |
@@ -23,7 +23,7 @@ Autenticação: Asaas → header `asaas-access-token`; sandbox → `x-sandbox-si
 
 ## `GET /api/cron/reconcile-payments`
 
-Header `Authorization: Bearer $CRON_SECRET`. Consulta até 100 transações abertas dos últimos 7 dias no gateway e aplica o status real. Retorna `{checked, applied, failed}`.
+Header `Authorization: Bearer $CRON_SECRET`. Consulta no gateway até 150 transações abertas (30 dias) e 100 já pagas (120 dias), em lotes de 5 e por até 40 s, e aplica o status real. Retorna `{checked, applied, failed, remaining}`.
 
 ## `POST /api/sandbox/simulate`
 

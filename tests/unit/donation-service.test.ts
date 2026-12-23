@@ -5,7 +5,7 @@ import { DEFAULT_DONATION_SETTINGS, type DonationSettings } from "@/validation/d
 
 const CAMPAIGN = "22222222-2222-4222-8222-222222222222";
 
-function repo(overrides: Partial<DonationSettings> = {}, campaignStatus = "published") {
+function repo(overrides: Partial<DonationSettings> = {}, campaignStatus = "published", beneficiaryApproved = true) {
   const donations = new Map<string, ExistingDonation>();
   const inserted: Record<string, unknown>[] = [];
   const r: DonationRepository = {
@@ -13,7 +13,7 @@ function repo(overrides: Partial<DonationSettings> = {}, campaignStatus = "publi
       return { ...DEFAULT_DONATION_SETTINGS, ...overrides };
     },
     async getCampaign(id) {
-      return id === CAMPAIGN ? { id, title: "Cirurgia da Mel", status: campaignStatus, endsAt: null } : null;
+      return id === CAMPAIGN ? { id, title: "Cirurgia da Mel", status: campaignStatus, endsAt: null, beneficiaryApproved } : null;
     },
     async findByIdempotencyKey(key) {
       return donations.get(key) ?? null;
@@ -101,6 +101,13 @@ describe("createDonation", () => {
     const { r } = repo({}, "draft");
     const result = await createDonation(valid, { userId: "u" }, { repo: r, provider });
     expect(result).toMatchObject({ ok: false, error: "Esta campanha não está recebendo doações." });
+  });
+
+  it("recusa doação quando o responsável está sem verificação válida", async () => {
+    const { r, inserted } = repo({}, "published", false);
+    const result = await createDonation(valid, { userId: "u" }, { repo: r, provider });
+    expect(result).toMatchObject({ ok: false, error: expect.stringContaining("pausadas") });
+    expect(inserted).toHaveLength(0);
   });
 
   it("valida CPF e aceite da política no servidor", async () => {

@@ -4,14 +4,15 @@ import { createClient } from "@supabase/supabase-js";
 
 /**
  * Fluxo completo com Supabase local (supabase start) + provedor sandbox.
- * Pré-requisitos: E2E_FULL=1, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY,
+ * Pré-requisitos: NEXT_PUBLIC_SUPABASE_URL (local), SUPABASE_SECRET_KEY,
  * PAYMENT_PROVIDER=sandbox e o app buildado com essas variáveis.
  *
  * Os dados são criados apenas no banco local de teste e apagados ao recriar o ambiente.
  */
-test.skip(process.env.E2E_FULL !== "1", "Requer Supabase local (E2E_FULL=1). Ver docs/RELATORIO-TESTES.md.");
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+// O teste cria usuários e campanhas: só roda contra um Supabase na própria máquina, nunca no de produção.
+test.skip(!/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(url), "Requer Supabase local. Ver docs/RELATORIO-TESTES.md.");
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const secret = process.env.SUPABASE_SECRET_KEY!;
 
 test("doador doa via PIX (sandbox), pagamento confirmado pelo servidor e total atualizado", async ({ page }) => {

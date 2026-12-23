@@ -44,10 +44,12 @@ async function Account() {
     db
       .from("donations")
       .select("id, amount_cents, status, created_at, is_public_anonymous, campaign:campaigns(title, slug), receipt:receipts(id, receipt_number)")
+      // O RLS mostra TODAS as doações à equipe financeira; aqui só entram as da própria pessoa.
+      .eq("donor_user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(100),
     db.from("profiles").select("display_name, accepts_email_updates, donate_anonymously_by_default").eq("id", user.id).maybeSingle(),
-    db.from("recurring_donations").select("id, amount_cents, status, next_charge_at").neq("status", "cancelled"),
+    db.from("recurring_donations").select("id, amount_cents, status, next_charge_at").eq("donor_user_id", user.id).neq("status", "cancelled"),
   ]);
   const rows = (donations ?? []) as unknown as DonationRow[];
   const confirmedTotal = rows.filter((d) => d.status === "paid").reduce((s, d) => s + Number(d.amount_cents), 0);

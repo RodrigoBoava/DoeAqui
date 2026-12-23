@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * E2E.
  *  - Projeto "public": roda sem Supabase (páginas públicas, acessibilidade, responsividade, redirecionamentos).
- *  - Projeto "full": fluxo completo de doação; exige Supabase local (`supabase start`) e E2E_FULL=1.
+ *  - Projeto "full": fluxo completo de doação; exige Supabase local (`supabase start`).
  * Usa o Google Chrome instalado (channel: "chrome") ou o Chromium do Playwright.
  */
 const PORT = Number(process.env.E2E_PORT ?? 3100);

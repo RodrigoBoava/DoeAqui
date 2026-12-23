@@ -12,7 +12,7 @@
     "test:unit": "vitest run --project unit",
     "test:db": "vitest run --project db",
     "test:e2e": "playwright test --project=desktop --project=mobile",
-    "test:e2e:full": "E2E_FULL=1 playwright test --project=full",
+    "test:e2e:full": "playwright test --project=full",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {

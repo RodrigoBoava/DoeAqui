@@ -42,7 +42,7 @@ async function DonateContent({ params }: { params: Promise<{ slug: string }> }) 
     </div>
   );
 
-  if (campaign.status !== "published") {
+  if (!campaign.acceptingDonations) {
     return (
       <>
         {header}

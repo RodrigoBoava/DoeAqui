@@ -1,14 +1,15 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { flashQuery } from "@/server/flash";
 
 /**
  * Utilitários para Server Actions de formulários simples (sem JS obrigatório).
- * Mensagens voltam pela URL (?ok= / ?erro=) e são exibidas por <FlashMessage>.
+ * Mensagens voltam pela URL (?ok= / ?erro=), assinadas, e são exibidas por <FlashMessage>.
  */
 
 export function back(path: string, kind: "ok" | "erro", message: string): never {
   const sep = path.includes("?") ? "&" : "?";
-  redirect(`${path}${sep}${kind}=${encodeURIComponent(message.slice(0, 300))}`);
+  redirect(`${path}${sep}${flashQuery(kind, message)}`);
 }
 
 /** Mensagens de regra de negócio do banco (RAISE ... P0001/42501/P0002) são seguras para exibir. */
@@ -29,6 +30,8 @@ export function str(formData: FormData, key: string): string {
 export const ALLOWED_UPLOAD = {
   documents: { types: ["application/pdf", "image/jpeg", "image/png", "image/webp"], maxBytes: 4 * 1024 * 1024 },
   images: { types: ["image/jpeg", "image/png", "image/webp"], maxBytes: 4 * 1024 * 1024 },
+  /** Mesmos tipos aceitos pelo bucket "payout-proofs" (sem WEBP). */
+  proofs: { types: ["application/pdf", "image/jpeg", "image/png"], maxBytes: 4 * 1024 * 1024 },
 } as const;
 
 const EXT: Record<string, string> = {

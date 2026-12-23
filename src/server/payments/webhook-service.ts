@@ -132,7 +132,13 @@ export async function processPaymentWebhook(
       return { httpStatus: 200, outcome: "failed", detail: "reference_mismatch" };
     }
 
-    await repo.applyPaymentUpdate(tx.id, snapshot);
+    const result = await repo.applyPaymentUpdate(tx.id, snapshot);
+    if (!result.applied && result.reason === "transition_not_allowed") {
+      // Ex.: contestação ganha (charged_back → paid). O banco não lançou nada: alguém precisa conferir.
+      await repo.markWebhookEvent(recorded.id, "failed", `status não aplicado: gateway informou ${snapshot.status}`);
+      logger.error("webhook.transition_rejected", { transactionId: tx.id, status: snapshot.status });
+      return { httpStatus: 200, outcome: "failed", detail: "transition_not_allowed" };
+    }
     await repo.markWebhookEvent(recorded.id, "processed");
     return { httpStatus: 200, outcome: "processed" };
   } catch (error) {

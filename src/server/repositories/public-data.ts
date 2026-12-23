@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { connection } from "next/server";
 import { getPublicClient } from "@/lib/supabase/server";
 import { publicEnv } from "@/lib/env";
 import { DEFAULT_DONATION_SETTINGS, type DonationSettings } from "@/validation/donation";
@@ -39,6 +40,8 @@ export interface CampaignCard {
   coverUrl: string | null;
   coverAlt: string;
   showDonorCount: boolean;
+  /** Publicada, dentro do prazo e com o responsável verificado (mesmas regras do banco). */
+  acceptingDonations: boolean;
   stats: PublicStats;
 }
 
@@ -102,6 +105,9 @@ const CARD_SELECT = `
   media:campaign_media ( storage_path, alt_text, is_cover, sort_order )
 `;
 
+/** Só campanhas de responsáveis visíveis (verificados): sem o cadastro aprovado, o RLS esconde a organização. */
+const OPEN_CARD_SELECT = CARD_SELECT.replace("organizations (", "organizations!inner (");
+
 function toCard(r: Row, stats: Map<string, PublicStats>): CampaignCard {
   const media = ((r.media as Row[] | null) ?? []).sort(
     (a, b) => Number(b.is_cover) - Number(a.is_cover) || Number(a.sort_order) - Number(b.sort_order),
@@ -126,6 +132,10 @@ function toCard(r: Row, stats: Map<string, PublicStats>): CampaignCard {
     coverUrl: mediaUrl(media[0]?.storage_path as string | undefined),
     coverAlt: String(media[0]?.alt_text ?? r.title),
     showDonorCount: Boolean(r.show_donor_count),
+    acceptingDonations:
+      r.status === "published" &&
+      (!r.ends_at || new Date(r.ends_at as string) > new Date()) &&
+      org?.verification_status === "approved",
     stats: stats.get(String(r.id)) ?? EMPTY_STATS,
   };
 }
@@ -146,10 +156,16 @@ export async function listPublicCampaigns(filters: CampaignFilters = {}) {
   if (!db) return { configured: false as const, items: [] as CampaignCard[], total: 0 };
 
   const page = Math.max(1, filters.page ?? 1);
+  const status = filters.status ?? "published";
   let query = db
     .from("campaigns")
-    .select(CARD_SELECT, { count: "exact" })
-    .in("status", filters.status ? [filters.status] : ["published"]);
+    .select(status === "published" ? OPEN_CARD_SELECT : CARD_SELECT, { count: "exact" })
+    .eq("status", status);
+  if (status === "published") {
+    // O prazo não muda o status sozinho: campanha vencida não deve aparecer como "recebendo doações".
+    await connection();
+    query = query.or(`ends_at.is.null,ends_at.gt.${new Date().toISOString()}`);
+  }
 
   if (filters.q) {
     // Título, resumo e cidade (coluna gerada com índice GIN em português, migration 0009).
@@ -172,7 +188,7 @@ export async function listPublicCampaigns(filters: CampaignFilters = {}) {
   const { data, error, count } = await query.range(from, from + PAGE_SIZE - 1);
   if (error) throw new Error(`Falha ao listar campanhas: ${error.message}`);
 
-  const rows = (data ?? []) as Row[];
+  const rows = (data ?? []) as unknown as Row[];
   const stats = await fetchStats(rows.map((r) => String(r.id)));
   let items = rows.map((r) => toCard(r, stats));
 
@@ -378,15 +394,17 @@ export const getPublicCampaign = cache(async (slug: string): Promise<CampaignDet
 export async function listRelatedCampaigns(categoryId: string, excludeId: string) {
   const db = getPublicClient();
   if (!db) return [];
+  await connection();
   const { data } = await db
     .from("campaigns")
-    .select(CARD_SELECT)
+    .select(OPEN_CARD_SELECT)
     .eq("status", "published")
+    .or(`ends_at.is.null,ends_at.gt.${new Date().toISOString()}`)
     .eq("category_id", categoryId)
     .neq("id", excludeId)
     .order("published_at", { ascending: false })
     .limit(3);
-  const rows = (data ?? []) as Row[];
+  const rows = (data ?? []) as unknown as Row[];
   const stats = await fetchStats(rows.map((r) => String(r.id)));
   return rows.map((r) => toCard(r, stats));
 }

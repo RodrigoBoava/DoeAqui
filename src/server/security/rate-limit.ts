@@ -1,12 +1,15 @@
 import "server-only";
 import { headers } from "next/headers";
 import { createHash } from "node:crypto";
+import { supabaseIsConfigured } from "@/lib/env";
+import { getAdminClient } from "@/lib/supabase/admin";
+import { logger } from "@/server/logger";
 
 /**
- * Limite de requisições em memória (janela deslizante simples).
- * LIMITAÇÃO: vale por instância. Em produção na Vercel (várias instâncias),
- * substitua por um armazenamento compartilhado (ex.: Upstash Redis ou tabela
- * no Postgres) — ver PENDENCIAS.md. A interface permanece a mesma.
+ * Limite de requisições em duas camadas:
+ *  1. memória da instância (barata, corta rajadas);
+ *  2. banco (função consume_rate_limit, migration 0010), compartilhada por todas as instâncias da Vercel.
+ * Se o banco falhar, vale só a memória: o limite nunca derruba o login ou a doação.
  */
 const buckets = new Map<string, number[]>();
 
@@ -32,6 +35,26 @@ export async function clientFingerprint(): Promise<string> {
   return createHash("sha256").update(ip).digest("hex").slice(0, 32);
 }
 
-export async function rateLimit(action: string, limit: number, windowMs: number): Promise<boolean> {
-  return checkRateLimit(`${action}:${await clientFingerprint()}`, limit, windowMs);
+/** `shared: false` para consultas muito frequentes (ex.: status do PIX a cada 5 s). */
+export async function rateLimit(
+  action: string,
+  limit: number,
+  windowMs: number,
+  { shared = true }: { shared?: boolean } = {},
+): Promise<boolean> {
+  const key = `${action}:${await clientFingerprint()}`;
+  if (!checkRateLimit(key, limit, windowMs)) return false;
+  if (!shared || !supabaseIsConfigured()) return true;
+  try {
+    const { data, error } = await getAdminClient().rpc("consume_rate_limit", {
+      p_key: key,
+      p_limit: limit,
+      p_window_seconds: Math.ceil(windowMs / 1000),
+    });
+    if (!error) return data !== false;
+    logger.warn("rate_limit.shared_unavailable", { code: error.code });
+  } catch {
+    logger.warn("rate_limit.shared_unavailable");
+  }
+  return true;
 }
