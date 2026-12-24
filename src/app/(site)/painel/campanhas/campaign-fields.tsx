@@ -39,8 +39,8 @@ export function CampaignFields({
           <Input id="goal" name="goal" inputMode="decimal" required placeholder="5.000,00" pattern="(R\$ ?)?(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?" title="Use o formato 5.000,00" defaultValue={d.goal} />
         </Field>
       </div>
-      <Field id="need_description" label="Qual é a necessidade?" required>
-        <Textarea id="need_description" name="need_description" required minLength={20} maxLength={5000} defaultValue={d.need_description} />
+      <Field id="need_description" label="Qual é a necessidade? (opcional)" hint="Se vazio, a página mostra só a história.">
+        <Textarea id="need_description" name="need_description" minLength={20} maxLength={5000} defaultValue={d.need_description} />
       </Field>
       <Field id="objective" label="Objetivo" hint="O que será feito com o dinheiro." required>
         <Textarea id="objective" name="objective" required minLength={10} maxLength={2000} rows={3} defaultValue={d.objective} />

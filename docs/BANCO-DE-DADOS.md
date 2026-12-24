@@ -16,6 +16,7 @@ Migrations em `supabase/migrations` (aplicar em ordem). Todas as tabelas usam PK
 | `0008_pessoa_fisica_e_causas` | Tipo de beneficiário `pessoa_fisica` (CPF + declaração + documentos) e causas ativas: Animais (Cachorros, Gatos…), Saúde e doenças, Crianças, Emergências, Famílias, Educação, Idosos, Situação de rua, Meio ambiente, Sonhos e projetos, Outras |
 | `0009_correcoes_auditoria` | Busca com índice, troca de dados bancários exige nova análise, estorno recusado |
 | `0010_auditoria_repasses_e_verificacao` | Doação e aprovação de repasse exigem verificação válida, `cancel_payout`, troca de nome público exige nova análise, comprovante preso à campanha, auditoria de configurações, limite de tentativas compartilhado, índices |
+| `0011_criacao_simplificada` | Rascunho de campanha antes da aprovação do cadastro, envio conjunto (`submit_fundraiser`), necessidade opcional |
 
 ## Tabelas
 
@@ -56,7 +57,8 @@ Migrations em `supabase/migrations` (aplicar em ordem). Todas as tabelas usam PK
 | `submit_organization_for_review(org)` | gestor da organização |
 | `review_organization(org, status, msg, nota)` | reviewer/admin + MFA |
 | `get_organization_verification_history(org)` | membro ou equipe |
-| `submit_campaign_for_review(campanha)` | membro de org aprovada |
+| `submit_campaign_for_review(campanha)` | membro; cadastro aprovado ou em análise |
+| `submit_fundraiser(campanha)` | gestor; envia cadastro e campanha juntos |
 | `transition_campaign(campanha, status, motivo)` | reviewer/admin + MFA |
 | `apply_payment_update(tx, status, taxa, líquido, raw, estornado)` | **somente service_role** |
 | `request_refund`, `reverse_ledger_entry`, `create_ledger_adjustment` | finance + MFA |

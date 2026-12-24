@@ -84,16 +84,18 @@ async function CampaignContent({ params }: { params: Promise<{ slug: string }> }
               <DonationBox campaign={c} pct={pct} accepting={accepting} />
             </div>
 
-            <Section title="A necessidade">
-              <p className="whitespace-pre-line">{c.needDescription}</p>
+            {c.needDescription && (
+              <Section title="A necessidade">
+                <p className="whitespace-pre-line">{c.needDescription}</p>
+              </Section>
+            )}
+
+            <Section title="A história">
+              <div className="prose-content whitespace-pre-line">{c.story}</div>
               <p className="mt-4 rounded-xl bg-warmth-100 p-4 text-sm">
                 <strong className="text-trust">Objetivo: </strong>
                 {c.objective}
               </p>
-            </Section>
-
-            <Section title="A história">
-              <div className="prose-content whitespace-pre-line">{c.story}</div>
             </Section>
 
             {c.budget.length > 0 && (

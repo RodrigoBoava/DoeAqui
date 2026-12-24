@@ -31,7 +31,7 @@ const NOT_ALLOWED = "Nada foi salvo: seu usuário não pode alterar este cadastr
 // ---------------------------------------------------------------------------
 const orgSchema = z.object({
   public_name: z.string().trim().min(2, "Informe o nome").max(160),
-  type: z.enum(["pessoa_fisica", "canil", "ong", "protetor_independente", "outro"]),
+  type: z.enum(["canil", "ong", "protetor_independente", "outro"], { error: "Selecione o tipo" }),
   city: z.string().trim().min(2, "Informe a cidade").max(120),
   state: z.enum(BR_STATES, { error: "Selecione o estado" }),
   description: z.string().trim().max(5000).optional(),
@@ -188,7 +188,7 @@ const campaignSchema = z.object({
   title: z.string().trim().min(8, "Título muito curto").max(140),
   summary: z.string().trim().min(20, "Resumo muito curto (mín. 20)").max(300),
   story: z.string().trim().min(50, "Conte a história com pelo menos 50 caracteres").max(20000),
-  need_description: z.string().trim().min(20, "Descreva a necessidade").max(5000),
+  need_description: z.union([z.literal(""), z.string().trim().min(20, "Descreva a necessidade com pelo menos 20 letras").max(5000)]),
   objective: z.string().trim().min(10, "Descreva o objetivo").max(2000),
   goal: z.string(),
   category_id: z.string().uuid("Selecione a categoria"),
@@ -209,7 +209,7 @@ function campaignPayload(formData: FormData, path: string) {
     title: parsed.data.title,
     summary: parsed.data.summary,
     story: parsed.data.story,
-    need_description: parsed.data.need_description,
+    need_description: parsed.data.need_description || null,
     objective: parsed.data.objective,
     goal_amount_cents: goal,
     category_id: parsed.data.category_id,
@@ -218,25 +218,6 @@ function campaignPayload(formData: FormData, path: string) {
     ends_at: endsAt?.toISOString() ?? null,
     ...(parsed.data.surplus_policy ? { surplus_policy: parsed.data.surplus_policy } : {}),
   };
-}
-
-export async function createCampaignAction(formData: FormData) {
-  const orgId = uuid.parse(str(formData, "organization_id"));
-  const path = `/painel/campanhas/nova?org=${orgId}`;
-  const user = await requireUser(path);
-  const payload = campaignPayload(formData, path);
-  const { data, error } = await (await db())
-    .from("campaigns")
-    .insert({
-      ...payload,
-      organization_id: orgId,
-      slug: `${slugify(payload.title)}-${randomUUID().slice(0, 6)}`,
-      created_by: user.id,
-    })
-    .select("id")
-    .single();
-  if (error || !data) back(path, "erro", dbErrorMessage(error));
-  back(`/painel/campanhas/${data.id}`, "ok", "Rascunho criado. Adicione fotos e o orçamento.");
 }
 
 export async function updateCampaignAction(formData: FormData) {
@@ -314,16 +295,6 @@ export async function removeBudgetItemAction(formData: FormData) {
   if (count === 0) back(path, "erro", "O item não foi removido: o orçamento só muda em rascunho.");
   revalidatePath(path);
   back(path, "ok", "Item removido.");
-}
-
-export async function submitCampaignAction(formData: FormData) {
-  const id = uuid.parse(str(formData, "campaign_id"));
-  const path = `/painel/campanhas/${id}`;
-  await requireUser(path);
-  const { error } = await (await db()).rpc("submit_campaign_for_review", { p_campaign_id: id });
-  if (error) back(path, "erro", dbErrorMessage(error));
-  revalidatePath(path);
-  back(path, "ok", "Campanha enviada para análise.");
 }
 
 export async function postUpdateAction(formData: FormData) {

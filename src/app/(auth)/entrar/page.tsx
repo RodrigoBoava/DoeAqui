@@ -17,17 +17,12 @@ export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
           <Form searchParams={searchParams} />
         </Suspense>
       </div>
-      <p className="mt-6 text-center text-sm text-muted">
-        Ainda não tem conta?{" "}
-        <Link href="/cadastrar" className="font-semibold text-hope hover:underline">
-          Criar conta
-        </Link>
-      </p>
     </>
   );
 }
 
 async function Form({ searchParams }: { searchParams: PageProps<"/entrar">["searchParams"] }) {
+  const next = await readNext(searchParams);
   const invalidLink = (await searchParams).erro === "link";
   return (
     <>
@@ -36,7 +31,13 @@ async function Form({ searchParams }: { searchParams: PageProps<"/entrar">["sear
           O link do e-mail expirou, já foi usado ou foi aberto em outro navegador. Se você estava confirmando o cadastro, tente entrar; para trocar a senha, peça um novo link.
         </Notice>
       )}
-      <SignInForm next={await readNext(searchParams)} />
+      <SignInForm next={next} />
+      <p className="mt-6 text-center text-sm text-muted">
+        Ainda não tem conta?{" "}
+        <Link href={`/cadastrar?next=${encodeURIComponent(next)}`} className="font-semibold text-hope hover:underline">
+          Criar conta
+        </Link>
+      </p>
     </>
   );
 }

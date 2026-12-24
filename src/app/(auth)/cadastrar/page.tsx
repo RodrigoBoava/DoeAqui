@@ -16,16 +16,21 @@ export default function SignUpPage({ searchParams }: PageProps<"/cadastrar">) {
           <Form searchParams={searchParams} />
         </Suspense>
       </div>
-      <p className="mt-6 text-center text-sm text-muted">
-        Já tem conta?{" "}
-        <Link href="/entrar" className="font-semibold text-hope hover:underline">
-          Entrar
-        </Link>
-      </p>
     </>
   );
 }
 
 async function Form({ searchParams }: { searchParams: PageProps<"/cadastrar">["searchParams"] }) {
-  return <SignUpForm next={await readNext(searchParams)} />;
+  const next = await readNext(searchParams);
+  return (
+    <>
+      <SignUpForm next={next} />
+      <p className="mt-6 text-center text-sm text-muted">
+        Já tem conta?{" "}
+        <Link href={`/entrar?next=${encodeURIComponent(next)}`} className="font-semibold text-hope hover:underline">
+          Entrar
+        </Link>
+      </p>
+    </>
+  );
 }

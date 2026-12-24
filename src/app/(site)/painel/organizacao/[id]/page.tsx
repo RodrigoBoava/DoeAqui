@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { CheckCircle2, Circle } from "lucide-react";
 import { DashboardShell, StatusBadge, statusLabel } from "@/components/layout/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { FlashMessage } from "@/components/ui/flash-message";
@@ -76,6 +77,17 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const addr = (p.private_address ?? {}) as Record<string, string>;
   const bank = (p.bank_account ?? {}) as Record<string, string>;
   const social = (org.social_links ?? {}) as Record<string, string>;
+  // O que o banco exige para o envio (submit_organization_for_review), mostrado ao lado do botão.
+  const checks = [
+    ...(isProtector
+      ? [
+          { label: "CPF salvo nos dados privados", ok: Boolean(p.responsible_cpf) },
+          { label: "Declaração marcada e salva nos dados privados", ok: Boolean(p.independent_declaration_accepted_at) },
+        ]
+      : [{ label: "CNPJ salvo nos dados privados", ok: Boolean(p.cnpj) }]),
+    { label: "Pelo menos um documento enviado", ok: (docs ?? []).length > 0 },
+  ];
+  const canSubmit = checks.every((c) => c.ok);
   const lastMessage = ((history ?? []) as { message_to_beneficiary: string | null; to_status: string }[]).find((h) => h.message_to_beneficiary);
 
   return (
@@ -90,7 +102,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       )}
       {status === "approved" && (
         <Notice tone="success">
-          {isPerson ? "Cadastro verificado. Você já pode criar sua arrecadação." : "Organização verificada. Você já pode criar campanhas."}
+          {isPerson ? "Cadastro verificado." : "Organização verificada."}
         </Notice>
       )}
 
@@ -201,10 +213,18 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       {editable && (
         <Card className="p-5 sm:p-6">
           <h2 className="text-lg font-bold">Enviar para análise</h2>
-          <p className="mt-1 text-sm text-muted">Confira se os dados e documentos estão completos. A equipe pode solicitar complementos.</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {checks.map((c) => (
+              <li key={c.label} className="flex items-center gap-2">
+                {c.ok ? <CheckCircle2 className="size-5 shrink-0 text-hope" aria-label="Pronto" role="img" /> : <Circle className="size-5 shrink-0 text-danger" aria-label="Falta" role="img" />}
+                {c.label}
+              </li>
+            ))}
+          </ul>
+          {!canSubmit && <p className="mt-3 text-sm text-muted">Cada parte acima tem o próprio botão de salvar. Complete o que falta para liberar o envio.</p>}
           <form action={submitOrganizationAction} className="mt-4">
             <input type="hidden" name="organization_id" value={id} />
-            <Button type="submit">Enviar para análise</Button>
+            <Button type="submit" disabled={!canSubmit}>Enviar para análise</Button>
           </form>
         </Card>
       )}

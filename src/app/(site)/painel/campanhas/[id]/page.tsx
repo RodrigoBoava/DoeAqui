@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DashboardShell, StatusBadge, statusLabel } from "@/components/layout/dashboard-shell";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { FlashMessage } from "@/components/ui/flash-message";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Card, Notice, Skeleton } from "@/components/ui/primitives";
@@ -19,7 +19,6 @@ import {
   postUpdateAction,
   removeBudgetItemAction,
   requestPayoutAction,
-  submitCampaignAction,
   updateCampaignAction,
   uploadCampaignMediaAction,
 } from "../../actions";
@@ -82,6 +81,15 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       {isDraft && lastReason && <Notice tone="warning" title="Ajustes solicitados pela equipe">{lastReason.reason}</Notice>}
+      {isDraft && (
+        <Card className="flex flex-wrap items-center justify-between gap-4 border-hope/30 bg-hope-50 p-5">
+          <div>
+            <h2 className="text-lg font-bold">Falta pouco para enviar</h2>
+            <p className="text-sm text-muted">Siga o passo a passo. Abaixo ficam os ajustes avançados: prazo, excedentes e orçamento detalhado.</p>
+          </div>
+          <ButtonLink href={`/criar-arrecadacao/${id}`}>Continuar passo a passo</ButtonLink>
+        </Card>
+      )}
       {["submitted", "under_review", "approved"].includes(status) && <Notice tone="info">Campanha em análise. Edições ficam bloqueadas até a decisão.</Notice>}
 
       {isLive && (
@@ -104,7 +112,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
                 summary: c.summary as string,
                 category_id: c.category_id as string,
                 goal: centsToInput(Number(c.goal_amount_cents)),
-                need_description: c.need_description as string,
+                need_description: (c.need_description as string | null) ?? "",
                 objective: c.objective as string,
                 story: c.story as string,
                 city: c.city as string,
@@ -183,17 +191,6 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           </form>
         )}
       </Card>
-
-      {isDraft && (
-        <Card className="p-5 sm:p-6">
-          <h2 className="text-lg font-bold">Enviar para análise</h2>
-          <p className="mt-1 text-sm text-muted">Exige ao menos uma foto e um item de orçamento.</p>
-          <form action={submitCampaignAction} className="mt-4">
-            <input type="hidden" name="campaign_id" value={id} />
-            <Button type="submit">Enviar para análise</Button>
-          </form>
-        </Card>
-      )}
 
       {isLive && (
         <>

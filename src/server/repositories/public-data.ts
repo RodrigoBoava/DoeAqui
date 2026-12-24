@@ -258,7 +258,7 @@ export async function getDonationSettings(): Promise<DonationSettings> {
 
 export interface CampaignDetail extends CampaignCard {
   story: string;
-  needDescription: string;
+  needDescription: string | null;
   objective: string;
   surplusPolicy: string;
   startsAt: string | null;
@@ -335,7 +335,7 @@ export const getPublicCampaign = cache(async (slug: string): Promise<CampaignDet
   return {
     ...card,
     story: String(r.story),
-    needDescription: String(r.need_description),
+    needDescription: (r.need_description as string | null) ?? null,
     objective: String(r.objective),
     surplusPolicy: String(r.surplus_policy),
     startsAt: (r.starts_at as string | null) ?? null,

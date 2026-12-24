@@ -1,111 +1,43 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import {
-  ArrowRight,
-  BadgeCheck,
-  Camera,
-  FileText,
-  IdCard,
-  Landmark,
-  Megaphone,
-  PenLine,
-  ShieldCheck,
-  UserRoundCheck,
-} from "lucide-react";
-import { brand } from "@/config/brand";
-import { categoryIcon } from "@/components/campaigns/category-icon";
-import { ButtonLink } from "@/components/ui/button";
-import { Card, Container, SectionHeading } from "@/components/ui/primitives";
+import { Camera, Megaphone, PenLine, ShieldCheck } from "lucide-react";
+import { NewWizard } from "@/components/fundraiser/new-wizard";
+import { Container, Notice, SectionHeading, Skeleton } from "@/components/ui/primitives";
 import { groupCategories } from "@/lib/categories";
+import { getServerClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/server/auth";
+import { getFundraiserContext } from "@/server/repositories/fundraiser";
 import { listCategories } from "@/server/repositories/public-data";
 
 export const metadata: Metadata = {
   title: "Criar arrecadação",
   description:
-    "Crie sua arrecadação e conte sua história: para você, para outra pessoa, para um animal ou uma causa. Cadastro com CPF e revisão antes de publicar.",
+    "Crie sua arrecadação em poucos minutos: para você, para outra pessoa, para um animal ou uma causa. Cadastro com CPF e revisão antes de publicar.",
   alternates: { canonical: "/criar-arrecadacao" },
 };
 
-const START_HREF = "/painel/organizacao/nova?tipo=pessoa_fisica";
-
 const STEPS = [
-  {
-    icon: UserRoundCheck,
-    title: "Confirme quem você é",
-    text: "Cadastro com CPF, documento com foto e comprovantes da necessidade. Seus dados ficam privados.",
-  },
-  {
-    icon: PenLine,
-    title: "Conte a história",
-    text: "Escolha a causa, defina a meta, descreva como o dinheiro será usado e envie fotos reais.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Revisão da equipe",
-    text: "Conferimos as informações antes de publicar. Isso protege quem doa e dá credibilidade à sua campanha.",
-  },
-  {
-    icon: Megaphone,
-    title: "Divulgue e preste contas",
-    text: "Compartilhe o link, receba doações por PIX e publique atualizações e comprovantes de gastos.",
-  },
+  { icon: PenLine, title: "Conte a história", text: "Causa, título, meta e o que aconteceu. Nem precisa de conta para começar." },
+  { icon: Camera, title: "Envie fotos e documento", text: "Direto do celular. Seus dados pessoais ficam privados." },
+  { icon: ShieldCheck, title: "Nossa equipe revisa", text: "Conferimos quem pede e a necessidade. Se faltar algo, avisamos." },
+  { icon: Megaphone, title: "Divulgue", text: "Compartilhe o link e publique atualizações com comprovantes de gastos." },
 ];
 
-const CHECKLIST = [
-  { icon: IdCard, text: "CPF e documento de identidade com foto (RG ou CNH)" },
-  { icon: FileText, text: "Comprovantes da necessidade: laudo, orçamento, notas ou boletim de ocorrência" },
-  { icon: Camera, text: "Fotos reais, com autorização de quem aparece nelas" },
-  { icon: Landmark, text: "Dados bancários ou chave PIX em nome do responsável" },
-];
-
-export default function CreateFundraiserPage() {
+export default function CreateFundraiserPage({ searchParams }: PageProps<"/criar-arrecadacao">) {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-line/70 bg-white">
-        <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 size-[30rem] rounded-full bg-hope-100/70 blur-3xl" />
-        <Container className="relative grid grid-cols-[minmax(0,1fr)] gap-10 py-16 sm:py-20 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-          <div className="animate-fade-in">
-            <p className="inline-flex items-center gap-2 rounded-full border border-hope/20 bg-hope-50 px-3 py-1 text-sm font-semibold text-hope-700">
-              <BadgeCheck className="size-4" aria-hidden /> Aberto a qualquer pessoa com CPF
-            </p>
-            <h1 className="mt-5 text-4xl font-extrabold sm:text-5xl">
-              {brand.messages.tellStory.replace(".", "")}
-              <span className="text-hope">.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-muted">
-              Peça ajuda para você, para alguém da família, para um animal ou para uma causa da sua comunidade. Cada
-              arrecadação passa por uma revisão antes de ir ao ar, para quem doa confiar e ajudar.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <ButtonLink href={START_HREF} size="lg">
-                Começar agora <ArrowRight aria-hidden />
-              </ButtonLink>
-              <ButtonLink href="/seja-beneficiario" size="lg" variant="outline">
-                Sou ONG ou protetor
-              </ButtonLink>
-            </div>
-            <p className="mt-6 flex items-center gap-2 text-sm font-medium text-muted">
-              <span aria-hidden className="size-2 rounded-full bg-warmth" />
-              {brand.messages.together}
-            </p>
-          </div>
-
-          <Card className="p-6 sm:p-8">
-            <h2 className="text-lg font-bold">O que você vai precisar</h2>
-            <ul className="mt-5 space-y-4">
-              {CHECKLIST.map(({ icon: Icon, text }) => (
-                <li key={text} className="flex gap-3">
-                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-hope-50 text-hope">
-                    <Icon className="size-4.5" aria-hidden />
-                  </span>
-                  <p className="pt-1.5 text-sm text-graphite">{text}</p>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </Container>
-      </section>
+      <Container className="pb-4 pt-8 sm:pt-12">
+        <div className="mb-6 max-w-2xl">
+          <h1 className="text-3xl font-extrabold sm:text-4xl">Crie sua arrecadação</h1>
+          <p className="mt-2 text-muted">
+            Para você, para alguém, para um animal ou uma causa. É grátis e qualquer pessoa com CPF pode criar.
+          </p>
+        </div>
+        <Suspense fallback={<Skeleton className="h-[40rem] rounded-[var(--radius-card)]" />}>
+          <Start searchParams={searchParams} />
+        </Suspense>
+      </Container>
 
       <section aria-labelledby="passos" className="py-16 sm:py-20">
         <Container>
@@ -126,10 +58,6 @@ export default function CreateFundraiserPage() {
           </ol>
         </Container>
       </section>
-
-      <Suspense fallback={null}>
-        <Causes />
-      </Suspense>
 
       <section aria-labelledby="duvidas" className="py-16 sm:py-20">
         <Container className="max-w-3xl">
@@ -170,43 +98,39 @@ export default function CreateFundraiserPage() {
             </Link>
             .
           </p>
-          <div className="mt-10 flex justify-center">
-            <ButtonLink href={START_HREF} size="lg">
-              Começar minha arrecadação <ArrowRight aria-hidden />
-            </ButtonLink>
-          </div>
         </Container>
       </section>
     </>
   );
 }
 
-async function Causes() {
-  const groups = groupCategories(await listCategories());
-  if (groups.length === 0) return null;
+async function Start({ searchParams }: { searchParams: PageProps<"/criar-arrecadacao">["searchParams"] }) {
+  const sp = await searchParams;
+  const causes = groupCategories(await listCategories()).map(({ cause }) => ({ id: cause.id, slug: cause.slug, name: cause.name, icon: cause.icon }));
+  if (causes.length === 0) {
+    return <Notice tone="warning" title="Em breve">A criação de arrecadações ainda não está disponível. Volte em alguns instantes.</Notice>;
+  }
+  const user = await getSessionUser();
+  const db = user ? await getServerClient() : null;
+  const drafts = user && db ? (await getFundraiserContext(db, user.id)).drafts : [];
   return (
-    <section aria-labelledby="causas" className="bg-white py-16 sm:py-20">
-      <Container>
-        <SectionHeading
-          id="causas"
-          eyebrow="Para quais causas"
-          title="Escolha a causa da sua arrecadação"
-          description={brand.messages.smallContribution}
-        />
-        <ul className="mt-8 flex flex-wrap gap-2">
-          {groups.map(({ cause }) => {
-            const Icon = categoryIcon(cause.icon);
-            return (
-              <li
-                key={cause.id}
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-offwhite px-4 py-2 text-sm font-semibold text-trust [&_svg]:size-4 [&_svg]:text-hope"
-              >
-                <Icon aria-hidden /> {cause.name}
+    <>
+      {drafts.length > 0 && (
+        <Notice tone="info" title="Você tem um rascunho" className="mb-6">
+          <ul className="space-y-1">
+            {drafts.slice(0, 3).map((d) => (
+              <li key={d.id}>
+                <Link href={`/criar-arrecadacao/${d.id}`} className="font-semibold text-hope underline underline-offset-4">Continuar “{d.title}”</Link>
               </li>
-            );
-          })}
-        </ul>
-      </Container>
-    </section>
+            ))}
+          </ul>
+        </Notice>
+      )}
+      <NewWizard causes={causes} loggedIn={Boolean(user)} owner={typeof sp.org === "string" ? sp.org : undefined} resume={sp.continuar === "1"} />
+      <p className="mt-4 text-sm text-muted">
+        É uma ONG, canil ou instituição com CNPJ?{" "}
+        <Link href="/painel/organizacao/nova" className="font-semibold text-hope hover:underline">Cadastre a instituição</Link>.
+      </p>
+    </>
   );
 }

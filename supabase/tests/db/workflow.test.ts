@@ -149,13 +149,17 @@ describe("cadastro e verificação de beneficiários", () => {
 });
 
 describe("campanhas", () => {
-  it("organização não aprovada não cria campanha", async () => {
+  it("cadastro não aprovado monta rascunho, mas não envia sozinho; suspenso nem cria", async () => {
     const user = await w.db.createUser("naoaprovada@teste.local");
     const org = await newOrg(user, "nao-aprovada");
+    const id = await createCampaign(w.db, user, org.id, w.categoryId, "campanha-rascunho");
     await expectDbError(
-      createCampaign(w.db, user, org.id, w.categoryId, "campanha-proibida"),
-      "row-level security",
+      w.db.attempt({ kind: "user", id: user }, (c) => c.query(`select public.submit_campaign_for_review($1)`, [id])),
+      "Complete e envie o cadastro",
     );
+    await w.db.admin.query(`begin; select set_config('app.workflow', 'organization', true);
+      update public.organizations set verification_status = 'suspended' where id = '${org.id}'; commit;`);
+    await expectDbError(createCampaign(w.db, user, org.id, w.categoryId, "campanha-proibida"), "row-level security");
   });
 
   it("envio exige foto e orçamento; só rascunho é editável", async () => {

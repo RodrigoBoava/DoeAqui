@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DashboardShell, StatusBadge, statusLabel } from "@/components/layout/dashboard-shell";
@@ -31,11 +32,12 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   await requireStaff(`/admin/organizacoes/${id}`);
   const db = (await getServerClient())!;
-  const [{ data: org }, { data: priv }, { data: docs }, { data: history }] = await Promise.all([
+  const [{ data: org }, { data: priv }, { data: docs }, { data: history }, { data: campaigns }] = await Promise.all([
     db.from("organizations").select("*").eq("id", id).maybeSingle(),
     db.from("organization_private_details").select("*").eq("organization_id", id).maybeSingle(),
     db.from("organization_documents").select("*").eq("organization_id", id).order("created_at"),
     db.from("organization_verifications").select("*").eq("organization_id", id).order("created_at", { ascending: false }),
+    db.from("campaigns").select("id, title, status").eq("organization_id", id).neq("status", "draft").order("created_at", { ascending: false }).limit(20),
   ]);
   if (!org) notFound();
 
@@ -129,6 +131,20 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <Button type="submit">Registrar decisão</Button>
         </form>
       </Card>
+
+      {(campaigns ?? []).length > 0 && (
+        <Card className="p-5">
+          <h2 className="font-bold">Campanhas deste responsável</h2>
+          <ul className="mt-3 divide-y divide-line text-sm">
+            {(campaigns ?? []).map((c) => (
+              <li key={c.id as string} className="flex items-center justify-between gap-3 py-2">
+                <Link href={`/admin/campanhas/${c.id}`} className="font-semibold text-hope underline">{c.title as string}</Link>
+                <StatusBadge status={c.status as string} />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <Card className="p-5">
         <h2 className="font-bold">Histórico</h2>

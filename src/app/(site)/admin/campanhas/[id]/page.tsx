@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DashboardShell, StatusBadge, statusLabel } from "@/components/layout/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { FlashMessage } from "@/components/ui/flash-message";
 import { Field, Select, Textarea } from "@/components/ui/form";
-import { Card, Skeleton } from "@/components/ui/primitives";
+import { Card, Notice, Skeleton } from "@/components/ui/primitives";
 import { formatBRL } from "@/lib/money";
 import { getServerClient } from "@/lib/supabase/server";
 import { formatDate, formatDateTime } from "@/lib/utils";
@@ -61,11 +62,18 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <StatusBadge status={c.status as string} />
       </div>
 
+      {org && org.verification_status !== "approved" && (
+        <Notice tone="warning" title="O cadastro do responsável ainda não foi aprovado">
+          Você pode analisar a campanha agora, mas ela só pode ser publicada depois.{" "}
+          <Link href={`/admin/organizacoes/${c.organization_id as string}`} className="font-semibold underline">Analisar o cadastro de {org.public_name}</Link>
+        </Notice>
+      )}
+
       <Card className="space-y-3 p-5 text-sm">
         <p><strong>Meta:</strong> {formatBRL(Number(c.goal_amount_cents))} · <strong>Orçamento detalhado:</strong> {formatBRL(budgetTotal)} {budgetTotal !== Number(c.goal_amount_cents) && <span className="text-danger">(diferente da meta)</span>}</p>
         <p><strong>Local:</strong> {c.city as string}/{c.state as string} · <strong>Encerramento:</strong> {formatDate(c.ends_at as string | null)}</p>
         <p><strong>Resumo:</strong> {c.summary as string}</p>
-        <p><strong>Necessidade:</strong> {c.need_description as string}</p>
+        {c.need_description && <p><strong>Necessidade:</strong> {c.need_description as string}</p>}
         <p><strong>Objetivo:</strong> {c.objective as string}</p>
         <p className="whitespace-pre-line"><strong>História:</strong> {c.story as string}</p>
         <p><strong>Política de excedentes:</strong> {c.surplus_policy as string}</p>

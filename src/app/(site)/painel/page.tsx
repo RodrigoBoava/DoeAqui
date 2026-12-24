@@ -43,7 +43,7 @@ async function Overview() {
         title="Você ainda não criou nenhuma arrecadação"
         action={
           <div className="flex flex-col gap-2 sm:flex-row">
-            <ButtonLink href="/painel/organizacao/nova?tipo=pessoa_fisica">Criar arrecadação</ButtonLink>
+            <ButtonLink href="/criar-arrecadacao">Criar arrecadação</ButtonLink>
             <ButtonLink href="/painel/organizacao/nova" variant="outline">Sou ONG ou instituição</ButtonLink>
           </div>
         }
@@ -70,19 +70,19 @@ async function Overview() {
           <div className="mt-4 border-t border-line pt-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-trust">Campanhas</h2>
-              {org.verification_status === "approved" && (
-                <ButtonLink href={`/painel/campanhas/nova?org=${org.id}`} size="sm" variant="outline"><Plus aria-hidden /> Nova arrecadação</ButtonLink>
+              {org.verification_status !== "suspended" && (
+                <ButtonLink href={`/criar-arrecadacao?org=${org.id}`} size="sm" variant="outline"><Plus aria-hidden /> Nova arrecadação</ButtonLink>
               )}
             </div>
             {org.campaigns.length === 0 ? (
               <p className="mt-2 text-sm text-muted">
-                {org.verification_status === "approved" ? "Nenhuma campanha ainda." : "Você poderá criar a arrecadação assim que o cadastro for aprovado. Envie os documentos no cadastro para agilizar."}
+                Nenhuma arrecadação ainda.
               </p>
             ) : (
               <ul className="mt-2 divide-y divide-line">
                 {org.campaigns.map((c) => (
                   <li key={c.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                    <Link href={`/painel/campanhas/${c.id}`} className="min-w-0 py-1.5 font-medium text-trust hover:underline">{c.title}</Link>
+                    <Link href={c.status === "draft" ? `/criar-arrecadacao/${c.id}` : `/painel/campanhas/${c.id}`} className="min-w-0 py-1.5 font-medium text-trust hover:underline">{c.title}{c.status === "draft" && <span className="font-normal text-hope"> · continuar</span>}</Link>
                     <StatusBadge status={c.status} />
                   </li>
                 ))}

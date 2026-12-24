@@ -117,7 +117,7 @@ test("link 'pular para o conteúdo' é o primeiro foco do teclado", async ({ pag
 });
 
 test("todos os campos de formulário têm rótulo acessível", async ({ page }) => {
-  for (const path of ["/campanhas", "/cadastrar", "/denunciar", "/privacidade/solicitacao"]) {
+  for (const path of ["/campanhas", "/criar-arrecadacao", "/cadastrar", "/denunciar", "/privacidade/solicitacao"]) {
     await page.goto(path);
     const unlabeled = await page.evaluate(() =>
       Array.from(document.querySelectorAll("input:not([type=hidden]), select, textarea"))
